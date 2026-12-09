@@ -3,6 +3,7 @@
 .env.*
 ricoma.local.json
 node_modules/
+runtime/
 *.dst
 *.rde
 *.pes
@@ -10,4 +11,5 @@ node_modules/
 *.exp
 *.dmg
 *.zip
+*.tar.gz
 *.app/

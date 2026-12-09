@@ -457,7 +457,7 @@ dialog::backdrop { background: #1b2c24aa; backdrop-filter: blur(2px); }
     <ol id="threadSteps"></ol>
   </section>
 </main>
-<footer class="studio-base"><div class="base-inner"><span>Trace for hoop clearance before stitching.</span><span>Artwork is processed on this Mac.</span></div></footer>
+<footer class="studio-base"><div class="base-inner"><span>Trace for hoop clearance before stitching.</span><span>Artwork is processed on this computer.</span></div></footer>
 <dialog id="helpDialog" aria-labelledby="helpTitle">
   <div class="dialog-top"><h2 id="helpTitle">How to make and send a design</h2><form method="dialog"><button class="icon-button" aria-label="Close help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-close"></use></svg></button></form></div>
   <div class="dialog-body"><ol>
@@ -467,7 +467,7 @@ dialog::backdrop { background: #1b2c24aa; backdrop-filter: blur(2px); }
       <li><strong>Add a name if you like.</strong> Type it under <strong>Lettering</strong> and use <strong>Lettering settings</strong> to choose where it goes.</li>
       <li><strong>Try thread effects.</strong> Shade one artwork color or choose raised satin for lettering. The 3D preview changes the lighting on screen. Foam puff uses a separate digitizing workflow.</li>
       <li><strong>Preview the stitches.</strong> Click In the hoop to check the fit. Use + and −, scroll, or pinch to zoom. Drag the background to pan, and choose Fit view to return to the full preview. Confirm the needle order and save the guide for the machine.</li>
-      <li><strong>Save to Machine.</strong> Turn on the Ricoma and plug its Ethernet cable into this Mac. Leave the machine stopped. Click Save to Machine and wait for the file name. To keep a copy on the Mac, use Save to Computer.</li>
+      <li><strong>Save to Machine.</strong> Turn on the Ricoma and plug its Ethernet cable into this computer. Leave the machine stopped. Click Save to Machine and wait for the file name. To keep a copy on your computer, use Save to Computer.</li>
       <li><strong>Finish at the Ricoma.</strong> Under File → Machine, select the design. Select the actual hoop, enter the guide’s needle numbers under Color Sequence, and run Trace to check clearance. Press Start on the machine for a scrap test.</li>
     </ol>
     <p class="hint">Digitizing is powered by the <a href="https://github.com/simpsoka/zigzag" target="_blank" rel="noopener">open-source ZigZag engine</a>.</p>
@@ -595,7 +595,7 @@ function rackStatus(remembered=true) {
   const count=rack.filter(hasSpool).length;
   byId("spoolSummary").textContent=count+"/10";
   byId("rackStatus").textContent=count+" of 10 spools recorded. "+(remembered
-    ?"Saved on this Mac."
+    ?"Saved on this computer."
     :"This browser can keep these entries for this session.");
 }
 

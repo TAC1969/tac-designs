@@ -27,7 +27,7 @@ function machineTarget() {
   const address=process.env.TAC_RICOMA_IP || saved.address;
   const wired=process.env.TAC_WIRED_IP || saved.wiredAddress;
   if (!isPrivateIpv4(address)) throw new Error("Set the Ricoma’s private IPv4 address in ricoma.local.json before sending.");
-  if (wired && !isPrivateIpv4(wired)) throw new Error("Enter a private IPv4 address for the Mac’s wired connection.");
+  if (wired && !isPrivateIpv4(wired)) throw new Error("Enter a private IPv4 address for this computer’s wired connection.");
   return {host:address,port:222,...(wired?{localAddress:wired}:{})};
 }
 const limit = 900000;
@@ -123,7 +123,8 @@ function readDesign(req, maxBytes = limit) {
 
 function server() {
   return http.createServer(async(req,res)=>{
-    if (req.headers.host !== host+":"+webPort) return reply(res,403,{error:"Open TAC Designs from its Desktop icon."});
+    if (req.headers.host !== host+":"+webPort) return reply(res,403,{error:"Open TAC Designs using its launcher."});
+    if (req.method==="GET" && req.url==="/health") return reply(res,200,{app:"TAC Designs"});
     if (req.method==="GET" && req.url==="/") {
       res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
       return res.end(readFileSync(join(__dirname,"TAC Designs.html")));
@@ -131,7 +132,7 @@ function server() {
 
     if (req.method==="POST" && req.url==="/digitize") {
       if (req.headers.origin!=="http://"+host+":"+webPort || req.headers["content-type"]!=="application/json") {
-        return reply(res,403,{error:"Open TAC Designs from its Desktop icon."});
+        return reply(res,403,{error:"Open TAC Designs using its launcher."});
       }
       if (planning>=3) return reply(res,429,{error:"Another design is being prepared. Try again in a moment."});
       planning++;
@@ -163,7 +164,7 @@ function server() {
       } catch (error) {
         const disconnected=["EADDRNOTAVAIL","ENETUNREACH","EHOSTUNREACH","ECONNREFUSED"].includes(error.code);
         reply(res,502,{error:disconnected
-          ?"Plug the Ethernet cable into this Mac, turn on the Ricoma, and leave the machine stopped. Then try again."
+          ?"Plug the Ethernet cable into this computer, turn on the Ricoma, and leave the machine stopped. Then try again."
           :"The Ricoma did not confirm the full transfer. Check the cable and machine, then try again."});
       }
     } catch (error) {
@@ -175,4 +176,4 @@ function server() {
 }
 
 if (require.main===module) server().listen(webPort,host);
-module.exports={packet,sendDesign,server,verifyDst,isPrivateIpv4};
+module.exports={packet,sendDesign,server,verifyDst,isPrivateIpv4,host,webPort};

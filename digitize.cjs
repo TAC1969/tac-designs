@@ -1,11 +1,16 @@
 "use strict";
 const {execFile} = require("node:child_process");
 const {promisify} = require("node:util");
+const {existsSync} = require("node:fs");
 const {mkdtemp,readFile,rm,writeFile} = require("node:fs/promises");
 const {tmpdir} = require("node:os");
 const {join} = require("node:path");
 const run = promisify(execFile);
-const zigzag = process.env.ZIGZAG_BIN || "/Applications/ZigZag.app/Contents/MacOS/zigzag";
+const windows=process.platform==="win32";
+const bundled=join(__dirname,"runtime",windows?"zigzag-cli.exe":"zigzag");
+const macApp="/Applications/ZigZag.app/Contents/MacOS/zigzag";
+const zigzag=process.env.ZIGZAG_BIN ||
+  (existsSync(bundled)?bundled:process.platform==="darwin" && existsSync(macApp)?macApp:windows?"zigzag-cli.exe":"zigzag");
 const fabrics = {shirt:"knit",hat:"thin-cap",towel:"pile",bag:"standard"};
 
 function designSvg(spec) {
@@ -39,7 +44,7 @@ async function digitize(spec, checkFile) {
     const args=["convert",input,"-o",output,"--hoop",spec.hoop.join("x"),
       "--fabric",fabrics[spec.item],"--min-stitch","0.35","--lock","back:0.4:3"];
     if (spec.item==="hat") args.push("--hat");
-    const {stdout,stderr}=await run(zigzag,args,{timeout:16000,maxBuffer:1024*1024});
+    const {stdout,stderr}=await run(zigzag,args,{timeout:16000,maxBuffer:1024*1024,windowsHide:true});
     const file=await readFile(output);
     if (!checkFile(file)) throw new Error("The stitch file could not be verified.");
     const colors=Array.from(`${stdout}\n${stderr}`.matchAll(/^\s*color \d+: (#[a-f\d]{6}),/gmi),match=>match[1]);
@@ -49,7 +54,7 @@ async function digitize(spec, checkFile) {
       .filter(line=>/^warning:/i.test(line)).map(line=>line.trim().slice(0,160)))).slice(0,5);
     return {file:file.toString("base64"),colors,warnings};
   } catch (error) {
-    if (error.code==="ENOENT") throw new Error("Install ZigZag in Applications or set ZIGZAG_BIN to its command-line tool.");
+    if (error.code==="ENOENT") throw new Error("The ZigZag digitizer is missing. Extract the full TAC Designs release, or set ZIGZAG_BIN to the ZigZag command-line tool.");
     throw error;
   } finally {
     await rm(directory,{recursive:true,force:true});
