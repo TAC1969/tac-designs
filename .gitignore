@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+ricoma.local.json
+node_modules/
+*.dst
+*.rde
+*.pes
+*.jef
+*.exp
+*.dmg
+*.zip
+*.app/

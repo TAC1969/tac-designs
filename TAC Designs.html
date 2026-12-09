@@ -1,0 +1,2089 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20382e">
+  <title>TAC Designs</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #212d28;
+  --muted: #5f6b61;
+  --white: #fffefa;
+  --paper: #f3f0e8;
+  --line: #deddd2;
+  --pine: #214f41;
+  --deep: #192e27;
+  --mint: #ebf1e9;
+  --clay: #a45538;
+  --focus: #ad663d;
+  --shadow: 0 10px 35px #3d39250b, 0 1px 2px #2d32170a;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 12% 8%, #e5ebe0, transparent 38rem), var(--paper);
+}
+button, input, select { font: inherit; color: inherit; }
+button, summary, select, input[type=color] { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+summary:focus-visible, canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.08; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.038em; }
+h2 { font-size: clamp(27px, 2.3vw, 34px); }
+h3 { font-size: 20px; font-weight: 690; letter-spacing: -.025em; }
+a { color: var(--pine); font-weight: 650; text-underline-offset: .18em; }
+.hint { color: var(--muted); font-size: .875rem; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.masthead { color: #fbf5e8; background: #20382e; border-bottom: 3px solid #b47750; }
+.header-inner, .workspace, .base-inner { width: min(1440px,100%); padding-inline: clamp(16px,3.25vw,48px); margin-inline: auto; }
+.header-inner { min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-block: 9px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand > svg { flex: none; width: 53px; height: 53px; }
+.brand h1 { font-size: clamp(27px,3vw,44px); white-space: nowrap; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.top-button { min-height: 42px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; padding: 6px 11px; border-radius: 9px; border: 1px solid #f7ebd04b; background: #ffffff0b; color: #fbf5e8; font-size: .94rem; font-weight: 650; }
+.top-button:hover { background: #ffffff21; }
+.rack-count { font-size: .75rem; padding: 2px 6px; border-radius: 5px; background: #ead0a824; color: #f4ddba; font-variant-numeric: tabular-nums; }
+.workspace { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(320px,1fr); grid-template-areas: "preview controls" "needle controls"; gap: 18px 20px; padding-block: 23px 33px; align-items: start; }
+.preview { grid-area: preview; min-width: 0; }
+.controls { grid-area: controls; display: grid; gap: 12px; }
+.thread-order { grid-area: needle; }
+.card { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: wrap; }
+.view-tabs { display: inline-flex; background: #efeee5; padding: 3px; gap: 3px; border-radius: 10px; }
+.view-tabs button { border: 1px solid transparent; border-radius: 8px; background: transparent; color: #536258; padding: 7px 12px; min-height: 36px; font-weight: 700; font-size: .875rem; }
+.view-tabs button[aria-pressed=true] { color: var(--pine); border-color: #e0e2d6; background: #fffefa; box-shadow: 0 1px 3px #35482c13; }
+.preview-actionbar { display: grid; grid-template-columns: minmax(140px,1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 16px 11px; }
+.preview-actionbar .result-line { grid-column: 1; grid-row: 1; align-self: center; }
+.preview-actionbar .export-actions { grid-column: 2; grid-row: 1; }
+.preview-actionbar #engineWarnings { grid-column: 1 / -1; }
+.preview-actionbar .primary, .preview-actionbar .secondary { font-size: .9rem; }
+.stage { overflow: hidden; position: relative; background: #e8e8dc; border-block: 1px solid #e0dfd3; }
+#preview { display: block; margin: 0 auto; width: min(100%, 780px, calc((100svh - 347px) * 1.3069)); min-width: min(100%, 400px); height: auto; aspect-ratio: 660/505; touch-action: none; cursor: grab; }
+#preview[data-cursor=move] { cursor: move; }
+#preview[data-cursor=grabbing] { cursor: grabbing; }
+#preview:focus-visible { outline-offset: -4px; }
+.preview-tools { display: flex; gap: 5px; align-items: center; width: max-content; max-width: calc(100% - 18px); flex-wrap: wrap; padding: 4px; border-radius: 10px; border: 1px solid #d7d9ca; background: #fffef8; box-shadow: 0 3px 10px #38462f14; }
+.stage-tools { min-height: 54px; padding: 6px 13px; background: #e8e8dc; display: flex; justify-content: center; align-items: center; }
+.preview-tools button { display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; border: 0; background: transparent; font-weight: 650; min-height: 35px; padding: 4px 8px; font-size: .82rem; }
+.preview-tools .icon { width: 16px; height: 16px; }
+.preview-tools .zoom-step { min-width: 31px; justify-content: center; font-size: 23px; font-weight: 520; }
+.preview-tools button:hover:not(:disabled), .preview-tools button[aria-pressed=true] { background: var(--mint); color: var(--pine); }
+.preview-tools button:disabled { opacity: .45; }
+.preview-tools output { min-width: 43px; text-align: center; font: 650 .83rem ui-monospace, Menlo, monospace; color: #425c4c; }
+.preview-footer { padding: 12px 16px 15px; display: grid; gap: 8px; }
+.preview-footer .hint { font-size: .84rem; }
+.result-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px 12px; flex-wrap: wrap; min-width: 0; }
+.status { color: var(--muted); font-size: .88rem; min-height: 22px; overflow-wrap: anywhere; }
+.status[data-state=ready] { color: #235340; font-weight: 650; }
+.status.error { color: #9a3928; font-weight: 650; }
+.export-actions { display: grid; grid-template-columns: minmax(147px,1.18fr) minmax(120px,1fr); gap: 8px; }
+.primary, .secondary, .tertiary, .icon-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 43px; padding: 7px 12px; border-radius: 9px; font-weight: 700; line-height: 1.15; }
+.primary { border: 1px solid var(--pine); color: #fff7e8; background: var(--pine); }
+.primary:hover:not(:disabled) { background: #163d31; border-color: #163d31; }
+.primary:disabled { background: #e2e9df; border-color: #dce5da; color: #556b5d; }
+.secondary, .icon-button { border: 1px solid #deded3; color: #31453a; background: #fffefa; }
+.secondary:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: #f0f3ea; border-color: #bacabd; }
+.secondary:disabled { opacity: .55; }
+.tertiary { border: 0; color: var(--pine); background: none; padding-inline: 6px; font-size: .875rem; min-height: 34px; }
+.tertiary:hover { text-decoration: underline; }
+.field select, .field input:not([type=color]), .thread-order select, .spool-slot select { width: 100%; min-width: 0; min-height: 44px; background: #fbfaf4; border: 1px solid #deded1; border-radius: 9px; padding: 7px 10px; }
+.field select, .thread-order select, .spool-slot select {
+  appearance: none;
+  padding-right: 23px;
+  background-image: linear-gradient(45deg,transparent 50%,#506858 50%),linear-gradient(135deg,#506858 50%,transparent 50%);
+  background-position: calc(100% - 13px) calc(50% + 1px),calc(100% - 8px) calc(50% + 1px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.spool-slot select { background-position: calc(100% - 11px) 50%,calc(100% - 6px) 50%; padding-right: 17px; }
+.field { display: grid; align-content: start; gap: 4px; font-size: .875rem; font-weight: 675; min-width: 0; }
+.field input:focus, .field select:focus { background-color: #fff; }
+.field input:not([type=color]), .field select { font: 550 1rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.field input[type=color] { width: 100%; height: 44px; padding: 4px 5px; border: 1px solid #deded1; background: #fbfaf4; border-radius: 9px; }
+.field.color-field { min-width: 66px; }
+.field input::placeholder { color: #757c71; font-weight: 470; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row.compact { grid-template-columns: minmax(0,1fr) 94px; }
+.settings-card { padding: 14px 15px 15px; display: grid; gap: 11px; }
+.section-head { display: flex; min-width: 0; gap: 9px; align-items: center; }
+.section-head .icon { width: 19px; height: 19px; color: #497460; }
+.section-head .hint { margin-left: auto; }
+.drop { position: relative; display: grid; align-items: center; gap: 7px; padding: 12px; text-align: center; justify-items: center; border: 1.5px dashed #a9bdac; background: #f0f3e9; border-radius: 11px; }
+.drop.drag { border-color: #457259; background: #ddebdc; }
+.drop .upload-symbol { width: 26px; height: 26px; color: #49735c; }
+.drop .secondary { min-height: 37px; padding: 5px 12px; }
+.picture-loaded { width: 100%; display: grid; grid-template-columns: 46px minmax(0,1fr) auto; align-items: center; gap: 8px; text-align: left; }
+.picture-loaded img { border-radius: 7px; background: #fffefa; border: 1px solid #e0dfd0; width: 46px; height: 46px; object-fit: contain; }
+.picture-loaded .file-label { overflow-wrap: anywhere; font-size: .86rem; font-weight: 700; }
+.picture-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; }
+.picture-actions .tertiary { min-height: 33px; }
+.simple-settings { border-top: 1px solid #eeece1; padding-top: 8px; }
+summary { color: var(--pine); font-weight: 690; font-size: .875rem; }
+.simple-settings .row, .simple-settings .field { margin-top: 8px; }
+.simple-settings .row .field { margin-top: 0; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .9rem; }
+.check input { width: 19px; height: 19px; accent-color: var(--pine); }
+.swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+.chip { display: grid; gap: 3px; font-size: .74rem; text-align: center; font-weight: 650; }
+.chip input { width: 41px; height: 32px; padding: 2px; border: 1px solid #deded3; border-radius: 6px; background: #fffefa; }
+.thread-order { padding: 13px 16px; display: grid; gap: 9px; }
+.thread-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.thread-order ol { padding-left: 27px; margin: 0; }
+.thread-order li { padding-block: 6px; border-bottom: 1px solid #efeee3; }
+.thread-order li:last-child { border-bottom: 0; }
+.thread-order li::marker { color: #617260; font-size: .88rem; font-weight: 700; }
+.thread-row { display: grid; grid-template-columns: minmax(105px,1fr) minmax(128px,1.13fr); align-items: center; gap: 6px 12px; }
+.thread-label { display: flex; gap: 8px; align-items: center; font-size: .88rem; font-weight: 670; }
+.thread-label small { display: block; font-size: .74rem; color: var(--muted); font-weight: 540; }
+.thread-dot { width: 20px; height: 20px; border: 1px solid #41594a80; border-radius: 50%; flex: none; }
+.thread-order select { min-height: 39px; font-size: .88rem; }
+.thread-warning { grid-column: 1 / -1; color: #8e482f; font-size: .79rem; }
+#engineWarnings summary { color: #8d4c32; }
+#engineWarnings ul { margin: 5px 0 0; padding-left: 19px; font-size: .84rem; color: #7b4b34; }
+.connection-note { font-size: .82rem; color: var(--muted); }
+.studio-base { border-top: 1px solid #dedcd1; }
+.base-inner { display: flex; justify-content: space-between; gap: 12px; padding-block: 13px 17px; font-size: .84rem; color: var(--muted); }
+dialog { color: var(--ink); background: var(--white); width: min(680px, calc(100vw - 28px)); max-height: calc(100svh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 60px #1f332c40; }
+dialog::backdrop { background: #1b2c24aa; backdrop-filter: blur(2px); }
+.dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 17px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--white); z-index: 1; }
+.dialog-body { padding: 14px 17px 18px; }
+.dialog-body ol { margin-block: 0 12px; padding-left: 25px; }
+.dialog-body li + li { margin-top: 8px; }
+.dialog-body p + p { margin-top: 8px; }
+.dialog-top .icon-button { min-height: 39px; }
+.rack-row-label { margin: 10px 0 4px; font-size: .88rem; font-weight: 680; color: var(--muted); }
+.spool-row { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+.spool-slot { display: grid; justify-items: center; align-content: start; gap: 5px; border: 1px solid #e2e4d9; background: #f2f4ec; border-radius: 9px; padding: 8px 4px 5px; min-width: 0; }
+.spool-slot label { font-size: .8rem; font-weight: 720; }
+.spool-slot select { min-height: 38px; padding-block: 3px; padding-left: 4px; background-color: #fffefa; font-size: .84rem; }
+.spool-slot input { width: 46px; height: 34px; border: 1px solid #bccebd; background: #fffefa; border-radius: 5px; }
+.spool-icon { display: block; margin: 3px 0; width: 23px; height: 23px; border-inline: 2px solid #536b5e; border-radius: 4px; background: repeating-linear-gradient(0deg,#ffffff32 0 1px,transparent 1px 4px),var(--spool,#e0e5db); position: relative; }
+.spool-icon::before, .spool-icon::after { content: ""; position: absolute; height: 4px; background: #536b5e; border-radius: 2px; left: -4px; right: -4px; }
+.spool-icon::before { top: -3px; }
+.spool-icon::after { bottom: -3px; }
+.rack-note { margin-top: 10px; display: grid; gap: 4px; }
+.jump-preview { display: none; }
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; grid-template-areas: "controls" "preview" "needle"; }
+  .controls { grid-template-columns: 1fr 1fr; }
+  .picture-card { grid-row: span 2; align-content: start; }
+  .jump-preview { display: inline-flex; justify-self: start; }
+}
+@media (max-width: 570px) {
+  .header-inner { flex-wrap: wrap; gap: 7px 13px; padding-block: 8px; }
+  .header-inner, .workspace, .base-inner { padding-inline: 12px; }
+  .brand { gap: 7px; }
+  .brand > svg { width: 40px; height: 40px; }
+  .brand h1 { font-size: 28px; }
+  .top-button { font-size: .85rem; padding-inline: 7px; min-height: 38px; gap: 5px; }
+  .top-actions .icon { width: 16px; height: 16px; }
+  .workspace { gap: 11px; padding-top: 13px; }
+  .controls { grid-template-columns: 1fr; }
+  .picture-card { grid-row: auto; }
+  .preview-header { padding: 11px; }
+  .preview-footer { padding: 11px; }
+  .preview-actionbar { grid-template-columns: 1fr; padding: 4px 11px 10px; }
+  .preview-actionbar .export-actions { grid-column: 1; grid-row: 2; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .preview-actionbar .primary, .preview-actionbar .secondary { padding-inline: 7px; }
+  .spool-row { gap: 3px; }
+  .spool-slot { padding-inline: 2px; }
+  .spool-slot select { font-size: .73rem; }
+  .base-inner { flex-direction: column; gap: 4px; }
+}
+
+.machine-setup {
+  width: min(1320px, 100%); margin-inline: auto;
+  padding: 26px clamp(13px,3.25vw,46px) 36px;
+}
+.machine-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; margin-bottom: 19px; }
+.machine-heading h2 { font-size: clamp(33px,4vw,54px); }
+.machine-heading .hint { margin-top: 5px; }
+.machine-heading .primary { min-height: 47px; }
+.machine-grid { display: grid; grid-template-columns: minmax(0,1.57fr) minmax(285px,1fr); gap: 16px; align-items: start; }
+.machine-preview { padding: 14px clamp(9px,1.4vw,20px); }
+.machine-preview-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 3px 10px; }
+.machine-preview-bar h3 { font-size: 18px; }
+.machine-body {
+  position: relative; padding: 10px clamp(4px,1.4vw,16px) 14px;
+  border: 1px solid #c9d2c6; border-radius: 17px;
+  background: linear-gradient(135deg,#f0f1e6,#d9dfd3 59%,#c6d4ca);
+  box-shadow: inset 0 2px 2px #ffffffc9, inset 0 -4px 6px #4e65582a;
+}
+.machine-topline { display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #415c4e; font-size: .76rem; font-weight: 690; }
+.machine-topline::after { flex: 1; content: ""; background: repeating-linear-gradient(90deg,#92a899 0 2px,#b8c8bb 2px 15px); height: 5px; border-radius: 5px; }
+#spoolRack { display: grid; gap: 0; }
+.rack-row-label { margin: 7px 5px 3px; color: #405b4e; font-size: .78rem; }
+.spool-row { gap: clamp(4px,.8vw,10px); }
+.spool-button {
+  display: grid; justify-items: center; align-content: start; gap: 4px; 
+  min-width: 0; min-height: 89px; padding: 7px 3px 5px; border-radius: 12px;
+  border: 1px solid #cbd7cb; background: #f8f9f2; color: var(--ink);
+  box-shadow: 0 1px 2px #384e4020;
+}
+.spool-button:hover { background: #fffef7; border-color: #739c82; }
+.spool-button[aria-pressed=true] { border-color: #417359; background: #e8f0e5; box-shadow: inset 0 0 0 1px #417359; }
+.spool-face {
+  display: grid; place-items: center; width: clamp(25px,4.3vw,46px); aspect-ratio: 1;
+  border-radius: 50%; border: 2px solid #52695b7d;
+  background: repeating-radial-gradient(circle,#ffffff27 0 1px,#00000013 1px 2px,transparent 2px 4px),var(--spool,#d0d9ce);
+  box-shadow: inset 0 1px 5px #25382f45, 0 1px 2px #25382f33;
+}
+.spool-face::after { content: ""; width: 31%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #5e6c5678; background: #f4f0df; }
+.spool-number { font-size: .9rem; font-weight: 760; line-height: 1.1; }
+.spool-value { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .69rem; font-weight: 600; color: #4f6458; }
+.machine-face { margin: 10px 6px 1px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-radius: 7px; color: #fcf6e8; background: linear-gradient(140deg,#465f55,#2e463d); font-size: .75rem; font-weight: 670; }
+.machine-face span:last-child { display: inline-flex; padding: 2px 7px; border-radius: 4px; border: 1px solid #a4bcb5; background: #5d7f76; }
+.machine-preview .rack-note { margin: 9px 3px 0; }
+.machine-editor { padding: 15px; display: grid; gap: 11px; }
+.machine-editor .section-head { justify-content: space-between; }
+.machine-editor .section-head h3 { font-size: 23px; }
+.spool-editor { display: grid; gap: 9px; }
+.spool-editor .row { grid-template-columns: minmax(0,1fr) minmax(88px,.65fr); }
+.spool-edit-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.spool-match { background: #edf3e9; border: 1px solid #dae6da; border-radius: 9px; padding: 7px 10px; display: flex; gap: 7px; align-items: center; justify-content: space-between; }
+.spool-match .tertiary { flex: none; }
+.spool-meta { color: var(--muted); font-size: .78rem; font-weight: 650; }
+@media(max-width: 760px) {
+  .machine-grid { grid-template-columns: 1fr; gap: 10px; }
+  .machine-setup { padding-top: 13px; }
+  .machine-heading { margin-bottom: 11px; }
+  .machine-heading h2 { font-size: 36px; }
+}
+@media(max-width: 440px) {
+  .machine-body { padding-inline: 5px; }
+  .spool-button { min-height: 68px; border-radius: 6px; }
+  .spool-value { font-size: .63rem; }
+  .machine-face { margin-inline: 2px; }
+}
+
+.effects-card > summary { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; list-style: none; }
+.effects-card > summary::-webkit-details-marker { display: none; }
+.effects-card > summary::after { content: "+"; font-size: 1.3rem; margin-left: auto; }
+.effects-card[open] > summary::after { content: "−"; }
+.effect-fields, .shade-fields { display: grid; gap: 9px; }
+.effect-check { display: flex; align-items: center; gap: 7px; font-weight: 665; font-size: .875rem; }
+.effect-check input { width: 18px; height: 18px; accent-color: var(--pine); }
+.effect-card-note { color: #285643; font-weight: 650; }
+.effect-card-note.error { color: #9a3928; }
+.preview-tools .effect-toggle { border-left: 1px solid #deded3; border-radius: 0 5px 5px 0; }
+</style>
+</head>
+<body>
+<svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-rack" viewBox="0 0 24 24"><path d="M3 4h7M3 20h7M5 5v14m3-14v14M14 4h7m-7 16h7m-5-15v14m3-14v14M5 9l3-1m-3 5 3-1m-3 5 3-1m8-7 3-1m-3 5 3-1m-3 5 3-1"/></symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 .3c0 1.8-3 2.2-3 4M12 17h.01"/></symbol>
+  <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><path d="m4 17 5-4 3 3 4-5 4 5"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="icon-item" viewBox="0 0 24 24"><path d="m8 4-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></symbol>
+  <symbol id="icon-letters" viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16m-4 0h8"/></symbol>
+  <symbol id="icon-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+  <symbol id="icon-fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m-4 12h4v-4M4 16v4h4"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="icon-cable" viewBox="0 0 24 24"><path d="M8 3v4m8-4v4M6 7h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zm6 9v5m-3 0h6"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="icon-sheet" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header class="masthead">
+  <div class="header-inner">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" aria-hidden="true" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="tile" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#4d806e"/><stop offset="1" stop-color="#183f36"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f9cf8f"/><stop offset="1" stop-color="#cb8758"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="118" height="118" rx="28" fill="#183f36"/>
+<rect x="5" y="5" width="118" height="118" rx="28" fill="url(#tile)"/>
+<rect x="10" y="10" width="108" height="108" rx="24" fill="none" stroke="#bcd2ae" stroke-opacity=".36"/>
+<circle cx="62" cy="70" r="37" fill="#12372d" opacity=".33" transform="translate(0 3)"/>
+<circle cx="62" cy="68" r="37" fill="url(#wood)"/>
+<circle cx="62" cy="68" r="31.6" fill="#f9ead0" stroke="#986748" stroke-width="1.1"/>
+<path d="M55 31v-6q0-2 2-2h10q2 0 2 2v6" fill="none" stroke="#f1c38d" stroke-width="3.3"/>
+<path d="M61 92V50m0 25c-8 2-16-1-19-10 11-1 17 2 19 10Zm0-7c7 0 13-4 15-11-9-2-14 4-15 11Zm0 15c7 0 14-3 17-10-10-1-16 4-17 10Z" fill="none" stroke="#41785b" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M61 61c-12-4-16-10-10-14 4-3 8-1 10 3 0-5 5-9 9-6 6 3 1 12-9 17Z" fill="#cb765c" stroke="#aa523e" stroke-width="1.6"/>
+<path d="M91 51 106 27m-14 22 3-4" stroke="#fef6e4" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M104 30c9 5 10 13 6 19-4 7-8 9-8 16" fill="none" stroke="#f1ae84" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.6 3.4"/>
+</svg><h1>TAC Designs</h1></div>
+    <nav class="top-actions" aria-label="Studio tools">
+      <button type="button" class="top-button" id="openRack" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-rack"></use></svg>Thread rack <span id="spoolSummary" class="rack-count">0/10</span></button>
+      <button type="button" class="top-button" id="openHelp"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-help"></use></svg>Help</button>
+    </nav>
+  </div>
+</header>
+
+<section class="machine-setup" id="machineSetup" aria-labelledby="machineTitle">
+  <div class="machine-heading">
+    <div>
+      <h2 id="machineTitle" tabindex="-1">Ricoma EM-1010</h2>
+      <p class="hint">Select a spool position below, then enter what’s printed on the thread label.</p>
+    </div>
+    <button type="button" class="primary" id="continueDesign">Continue to Design <span aria-hidden="true">→</span></button>
+  </div>
+  <div class="machine-grid">
+    <section class="card machine-preview" aria-labelledby="machineViewTitle">
+      <div class="machine-preview-bar"><h3 id="machineViewTitle">Top view</h3><a class="hint" href="https://sewingworx.co.nz/wp-content/uploads/Ricoma_EM-1010_Instruction_Manual.pdf#page=22" target="_blank" rel="noopener">Ricoma spool diagram</a></div>
+      <div class="machine-body">
+        <div class="machine-topline">Rear of machine</div>
+        <div id="spoolRack" aria-label="Ten spool positions"></div>
+        <div class="machine-face"><span>Front · needle side</span><span aria-hidden="true">Touchscreen</span></div>
+      </div>
+      <div class="rack-note"><p class="hint" id="rackStatus" role="status"></p><p class="hint">Each spool feeds the needle with the same number.</p></div>
+    </section>
+    <section class="card machine-editor" aria-labelledby="spoolEditorTitle">
+      <div class="section-head"><h3 id="spoolEditorTitle">Spool 1</h3><span id="needleNumber" class="spool-meta">Feeds needle 1</span></div>
+      <form class="spool-editor" id="spoolEditor">
+        <label class="field">Brand or thread line<input type="text" id="spoolBrand" list="threadBrands" maxlength="70" placeholder="For example, Madeira Polyneon" autocomplete="off" spellcheck="false"></label>
+        <datalist id="threadBrands"><option value="Madeira Polyneon"><option value="Madeira Polyneon Green"><option value="Madeira Classic Rayon"><option value="Isacord"><option value="Robison-Anton"><option value="Brother"><option value="Gunold"><option value="Sulky"></datalist>
+        <div class="row">
+          <label class="field">Color code<input type="text" id="spoolCode" maxlength="32" placeholder="1812" autocomplete="off" spellcheck="false"></label>
+          <label class="field">Thread weight<input type="text" id="spoolWeight" maxlength="3" inputmode="numeric" list="spoolWeights" placeholder="40" autocomplete="off"></label>
+          <datalist id="spoolWeights"><option value="30"><option value="40"><option value="60"><option value="75"></datalist>
+        </div>
+        <p class="hint">For a label like <strong>1812 40</strong>, enter 1812 as the color and 40 as the weight. You can also type both in Color code.</p>
+        <label class="field">Match the spool color<select id="spoolColor"><option value="">Choose a color</option></select></label>
+        <label class="field color-field" id="spoolPickerField" hidden>Custom color<input type="color" id="spoolHex" value="#808080"></label>
+        <div class="spool-match" id="spoolMatch" hidden><span class="hint" id="spoolMatchName"></span><button class="tertiary" type="button" id="useShade">Use this color</button></div>
+        <p class="hint">The swatch is used to suggest needles for new designs.</p>
+        <div class="spool-edit-actions"><button class="tertiary" id="clearSpool" type="button">Clear this spool</button><button class="secondary" id="nextSpool" type="button">Next spool →</button></div>
+      </form>
+    </section>
+  </div>
+</section>
+<main class="workspace" id="designWorkspace" aria-labelledby="workspaceTitle" hidden>
+  <div class="controls" aria-label="Design settings">
+    <section class="card settings-card picture-card" aria-labelledby="pictureTitle">
+      <div class="section-head"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-image"></use></svg><h3 id="pictureTitle">Artwork</h3></div>
+      <div class="drop" id="drop">
+        <input type="file" id="picture" accept="image/*" hidden>
+        <div id="pictureEmpty">
+          <svg class="icon upload-symbol" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-upload"></use></svg>
+          <div><button type="button" class="secondary" id="choosePicture">Choose a picture</button></div>
+          <p class="hint">Or drop a PNG, JPG, or WebP here</p>
+        </div>
+        <div class="picture-loaded" id="pictureLoaded" hidden>
+          <img id="pictureThumb" alt="">
+          <div><div id="imageName" class="file-label"></div><div class="hint">Picture loaded</div></div>
+          <div class="picture-actions"><button type="button" class="tertiary" id="replacePicture">Replace</button><button type="button" class="tertiary" id="removePicture">Remove</button></div>
+        </div>
+      </div>
+      <div id="pictureOptions" hidden>
+        <label class="field">Picture width (inches)<input id="width" type="number" value="3" min=".5" max="11" step=".1"></label>
+        <details class="simple-settings" id="pictureSettings"><summary>Picture settings</summary>
+          <label class="field">Picture colors<select id="count"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+          <label class="check"><input type="checkbox" id="remove" checked>Remove plain background</label>
+        </details>
+      </div>
+      <div id="threadSection" hidden><p class="hint">Tap a swatch to change the thread color.</p><div class="swatches" id="swatches"></div></div>
+    </section>
+    <section class="card settings-card" aria-labelledby="itemTitle">
+      <div class="section-head"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-item"></use></svg><h3 id="itemTitle">Item &amp; hoop</h3></div>
+      <div class="row"><label class="field">Item<select id="garment"><option value="shirt">T-shirt</option><option value="hat">Hat</option><option value="towel">Towel</option><option value="bag">Tote bag</option></select></label><label class="field">Placement<select id="location"></select></label></div>
+      <div class="row compact"><label class="field">Hoop<select id="hoop"><option value="mighty">5.5″ Mighty Hoop</option><option value="square">4.3″ square</option><option value="large">7.5″ × 5.5″ flat</option><option value="full">12.2″ × 8.2″ flat</option><option value="cap">Cap frame</option><option value="custom">Custom sewing area</option></select></label><label class="field color-field">Fabric color<input type="color" id="fabric" value="#e2af98"></label></div>
+      <div class="row" id="custom" hidden><label class="field">Usable width (in)<input type="number" id="customW" value="4" min="1" max="12.2" step=".1"></label><label class="field">Usable height (in)<input type="number" id="customH" value="4" min="1" max="8.2" step=".1"></label></div>
+      <p class="hint" id="hoopHint"></p>
+    </section>
+    <section class="card settings-card" aria-labelledby="letterTitle">
+      <div class="section-head"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-letters"></use></svg><h3 id="letterTitle">Lettering</h3><span class="hint">Optional</span></div>
+      <label class="field">Name or short phrase<input type="text" id="letters" maxlength="40" placeholder="Type a name or message"></label>
+      <details class="simple-settings"><summary>Lettering settings</summary>
+        <div class="row"><label class="field">Position<select id="letterPosition"><option value="below">Below picture</option><option value="above">Above picture</option><option value="overlay">Over picture</option></select></label><label class="field">Style<select id="letterFont"><option value="sans-serif">Bold block</option><option value="serif">Bold serif</option><option value="monospace">Bold typewriter</option></select></label></div>
+        <div class="row compact"><label class="field">Letter height (inches)<input id="letterHeight" type="number" min=".3" max="1.5" value=".45" step=".05"></label><label class="field color-field">Thread color<input id="letterColor" type="color" value="#19362e"></label></div>
+      </details>
+
+      <a class="jump-preview" href="#previewCard">See your preview ↓</a>
+    </section>
+    <details class="card settings-card effects-card" id="threadEffects">
+      <summary>Thread effects</summary>
+      <div class="effect-fields">
+        <label class="field">Artwork shading<select id="shadeMode"><option value="none">None</option><option value="soft">Soft shading</option><option value="strong">Deep shading</option></select></label>
+        <p class="hint" id="shadeNoPicture">Add a picture to shade one of its colors.</p>
+        <div class="shade-fields" id="shadeControls" hidden>
+          <div class="row">
+            <label class="field">Picture color to shade<select id="shadeTarget"></select></label>
+            <label class="field">Light direction<select id="shadeLight"><option value="left">Upper left</option><option value="right">Upper right</option></select></label>
+          </div>
+          <div class="row"><label class="field color-field">Highlight thread<input type="color" id="shadeHighlight" value="#eeeeee"></label><label class="field color-field">Shadow thread<input type="color" id="shadeShadow" value="#666666"></label></div>
+          <button class="tertiary" type="button" id="shadeAuto" hidden>Reset shade colors</button>
+          <p class="hint">Highlights and shadows sew as separate thread colors.</p>
+        </div>
+        <label class="effect-check"><input type="checkbox" id="raisedLetters">Raised satin lettering</label>
+        <p class="hint">Adds support stitches under satin lettering for a fuller finish with thread.</p>
+        <p class="hint effect-card-note" id="effectNote" hidden></p>
+      </div>
+    </details>
+  </div>
+  <section class="card preview" id="previewCard" aria-labelledby="workspaceTitle">
+    <div class="preview-header">
+      <h2 id="workspaceTitle" tabindex="-1">Design preview</h2>
+      <div class="view-tabs" role="group" aria-label="Preview view"><button id="showGarment" type="button" aria-pressed="true">On the item</button><button id="showStitch" type="button" aria-pressed="false">In the hoop</button></div>
+    </div>
+    <div class="preview-actionbar">
+      <div class="result-line"><div class="status" id="status" role="status" aria-live="polite"></div><button class="secondary" id="fitHoop" type="button" hidden>Fit design to hoop</button></div>
+      <details id="engineWarnings" hidden><summary>Stitch details to check</summary><ul id="warningList"></ul></details>
+      <div class="export-actions">
+        <button class="primary" id="saveMachine" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-cable"></use></svg><span id="saveMachineLabel">Save to Machine</span></button>
+        <button class="secondary" id="save" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-save"></use></svg>Save to Computer</button>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="preview" width="660" height="505" tabindex="0" aria-label="Interactive embroidery preview" aria-describedby="previewHint"></canvas>
+      <div class="stage-tools"><div class="preview-tools" role="group" aria-label="Preview tools">
+        <button class="zoom-step" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+        <output id="zoomValue" aria-label="Preview zoom">100%</output>
+        <button class="zoom-step" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+        <button id="resetView" type="button" aria-label="Reset zoom and pan"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-fit"></use></svg>Fit view</button>
+
+        <button id="panTool" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-pan"></use></svg>Pan</button>
+        <button id="reliefPreview" class="effect-toggle" type="button" aria-pressed="false" title="Show raised thread lighting in the preview">3D preview</button>
+      </div></div>
+    </div>
+    <div class="preview-footer">
+      <p class="hint" id="previewHint">Drag the design to place it. Drag the background to pan, or scroll to zoom.</p>
+      <p class="hint" id="reliefNote" hidden>3D lighting applies to the preview. The stitch file uses the selected thread effects.</p>
+      <p class="connection-note" id="ethernetHint"><strong>Ricoma EM-1010</strong> · Connect the Ethernet cable before sending.</p>
+      <p class="connection-note" id="localFileHint" hidden>Open <strong>TAC Designs</strong> from your Desktop to send over Ethernet. <a id="carryRack" href="http://127.0.0.1:41783/">Bring saved spool colors into the app</a>.</p>
+    </div>
+  </section>
+  <section id="threadOrder" class="card thread-order" hidden aria-labelledby="orderTitle">
+    <div class="thread-heading"><h3 id="orderTitle">Needle order</h3><button class="tertiary" id="guide" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-sheet"></use></svg>Save thread guide</button></div>
+    <p class="hint">Use these needle numbers under <strong>Color Sequence</strong> on the Ricoma.</p>
+    <ol id="threadSteps"></ol>
+  </section>
+</main>
+<footer class="studio-base"><div class="base-inner"><span>Trace for hoop clearance before stitching.</span><span>Artwork is processed on this Mac.</span></div></footer>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-top"><h2 id="helpTitle">How to make and send a design</h2><form method="dialog"><button class="icon-button" aria-label="Close help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-close"></use></svg></button></form></div>
+  <div class="dialog-body"><ol>
+      <li><strong>Enter your loaded thread.</strong> Select a spool on the Ricoma setup screen and enter its label. Use Thread rack to update a spool when you change its thread.</li>
+      <li><strong>Add your picture.</strong> Click <strong>Choose a picture</strong> or drop a file into Artwork. Use <strong>Picture settings</strong> to change the number of colors and tap a swatch to change a thread color.</li>
+      <li><strong>Choose your item and hoop.</strong> Pick a shirt, hat, towel, or tote. Choose a placement or drag the design on the item preview. Hoop the fabric with that spot in the center.</li>
+      <li><strong>Add a name if you like.</strong> Type it under <strong>Lettering</strong> and use <strong>Lettering settings</strong> to choose where it goes.</li>
+      <li><strong>Try thread effects.</strong> Shade one artwork color or choose raised satin for lettering. The 3D preview changes the lighting on screen. Foam puff uses a separate digitizing workflow.</li>
+      <li><strong>Preview the stitches.</strong> Click In the hoop to check the fit. Use + and −, scroll, or pinch to zoom. Drag the background to pan, and choose Fit view to return to the full preview. Confirm the needle order and save the guide for the machine.</li>
+      <li><strong>Save to Machine.</strong> Turn on the Ricoma and plug its Ethernet cable into this Mac. Leave the machine stopped. Click Save to Machine and wait for the file name. To keep a copy on the Mac, use Save to Computer.</li>
+      <li><strong>Finish at the Ricoma.</strong> Under File → Machine, select the design. Select the actual hoop, enter the guide’s needle numbers under Color Sequence, and run Trace to check clearance. Press Start on the machine for a scrap test.</li>
+    </ol>
+    <p class="hint">Digitizing is powered by the <a href="https://github.com/simpsoka/zigzag" target="_blank" rel="noopener">open-source ZigZag engine</a>.</p>
+  </div>
+</dialog>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const stage = byId("preview");
+const view = stage.getContext("2d");
+const hoopSizes = { mighty:[110,110], square:[110,110], large:[190,140], full:[310,208], cap:[100,45] };
+const items = {
+  shirt:{name:"T-shirt", color:"#e2af98", positions:[["Center chest",330,206],["Left chest (wearer’s left)",409,194],["Right chest (wearer’s right)",251,194]]},
+  hat:{name:"Hat", color:"#728578", positions:[["Front center",326,245],["Front left (wearer’s left)",378,250],["Front right (wearer’s right)",274,250]]},
+  towel:{name:"Towel", color:"#acc4bd", positions:[["Bottom center",330,354],["Bottom left",242,354],["Bottom right",419,354],["Center",330,242]]},
+  bag:{name:"Tote bag", color:"#d2bd93", positions:[["Front center",330,285],["Upper front",330,225],["Lower front",330,354]]}
+};
+const ethernetApp = location.origin === "http://127.0.0.1:41783";
+let sendingDesign = false;
+let lastTransfer = null;
+const rackKey = "tac-designs-ricoma-thread-rack-v1";
+const threadChoices = {
+  black:["Black","#111111"], white:["White","#ffffff"], cream:["Cream","#fff1cc"],
+  gray:["Gray","#808080"], silver:["Silver","#c7cbd1"], brown:["Brown","#79442b"],
+  tan:["Tan","#cc9f71"], red:["Red","#d32235"], maroon:["Maroon","#841f3d"],
+  orange:["Orange","#f67625"], yellow:["Yellow","#f5cc26"], gold:["Gold","#c59735"],
+  green:["Green","#238350"], lime:["Lime","#86ba37"], teal:["Teal","#148580"],
+  blue:["Blue","#2566bf"], sky:["Light blue","#7dc7e5"], navy:["Navy","#193362"],
+  purple:["Purple","#754ca8"], pink:["Pink","#eb83a9"]
+};
+const needleOverrides = new Map();
+const rack = readRack();
+let picture = null;
+let filename = "embroidery";
+let pictureMask = null;
+let threadColors = [];
+let placement = [330,206];
+let mode = "garment";
+let result = null;
+const viewportWidth=660,viewportHeight=505;
+const minZoom=.5,maxZoom=5;
+const cameras={garment:{zoom:1,x:0,y:0},stitch:{zoom:1,x:0,y:0}};
+const previewPointers=new Map();
+const stitchGeometry=new WeakMap();
+const artworkGeometry=new WeakMap();
+let previewGesture=null;
+let panOnly=false;
+let pendingPaint=0;
+let loadNumber = 0;
+const colorHex = rgb => "#" + rgb.map(n => Math.round(n).toString(16).padStart(2,"0")).join("");
+const inch = value => (value / 25.4).toFixed(2);
+const rgbDistance = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
+
+
+const spoolButtons = [];
+const threadWeights = new Set(["12","15","20","25","28","30","35","40","50","60","75","80","90","100","120"]);
+let activeSpool=1;
+
+function normalSpool(value) {
+  const source=value && typeof value==="object"?value:{};
+  const text=(input,max)=>typeof input==="string"?input.trim().slice(0,max):"";
+  const choice=source.choice==="custom" && /^#[0-9a-f]{6}$/i.test(source.color) ? "custom"
+    : Object.hasOwn(threadChoices,source.choice)?source.choice:"";
+  return {
+    choice,
+    color:choice==="custom"?source.color.toLowerCase():"",
+    brand:text(source.brand,70),
+    code:text(source.code,32),
+    weight:text(source.weight,3).replace(/\D/g,"")
+  };
+}
+
+function readRack() {
+  try {
+    const incoming=ethernetApp && location.hash.startsWith("#rack=") ? decodeURIComponent(location.hash.slice(6)) : null;
+    const saved=JSON.parse(incoming || localStorage.getItem(rackKey) || "[]");
+    return Array.from({length:10},(_,i)=>normalSpool(Array.isArray(saved)?saved[i]:null));
+  } catch {
+    return Array.from({length:10},()=>normalSpool(null));
+  }
+}
+
+function parseSpoolLabel(label) {
+  const entry=label.trim();
+  const pair=entry.match(/^(.+?\d[^\s]*)\s+(?:no\.?\s*)?(\d{2,3})\s*(?:wt\.?|weight)?$/i);
+  return pair && threadWeights.has(pair[2])?{code:pair[1],weight:pair[2]}:{code:entry};
+}
+
+function shadeFromLabel(entry) {
+  // Madeira USA’s Polyneon shade card lists 1812 as Cement. Screen swatch is approximate.
+  if (/^madeira\s+polyneon(?:\s+green)?(?:\s+(?:no\.?\s*)?40)?$/i.test(entry.brand)
+      && entry.code==="1812" && (!entry.weight || entry.weight==="40")) {
+    return {name:"Cement",color:"#a9aaa4"};
+  }
+  return null;
+}
+
+function spoolSwatch(entry) {
+  if (entry.choice==="custom") {
+    const labeled=shadeFromLabel(entry);
+    return [labeled?.color===entry.color?labeled.name:"Custom color",entry.color];
+  }
+  return threadChoices[entry.choice] || null;
+}
+
+function hasSpool(entry) {
+  return Boolean(entry.choice || entry.code || entry.brand || entry.weight);
+}
+
+function spoolIdentity(entry) {
+  return [entry.brand,entry.code,entry.weight?entry.weight+" wt":""].filter(Boolean).join(" · ");
+}
+
+function loadedThreads() {
+  return rack.flatMap((entry,index)=>{
+    if (!hasSpool(entry)) return [];
+    const swatch=spoolSwatch(entry);
+    const label=spoolIdentity(entry);
+    return [{needle:index+1,name:[swatch?.[0],label].filter(Boolean).join(" · "),
+      color:swatch?.[1] || null}];
+  });
+}
+
+function rackStatus(remembered=true) {
+  const count=rack.filter(hasSpool).length;
+  byId("spoolSummary").textContent=count+"/10";
+  byId("rackStatus").textContent=count+" of 10 spools recorded. "+(remembered
+    ?"Saved on this Mac."
+    :"This browser can keep these entries for this session.");
+}
+
+function updateSpoolButton(index) {
+  const entry=rack[index], button=spoolButtons[index];
+  if (!button) return;
+  const swatch=spoolSwatch(entry);
+  const label=entry.code || swatch?.[0] || (hasSpool(entry)?"Label saved":"Empty");
+  button.setAttribute("aria-label","Spool "+(index+1)+", "+label);
+  button.setAttribute("aria-pressed",String(activeSpool===index+1));
+  button.title=[spoolIdentity(entry),swatch?.[0]].filter(Boolean).join(" · ");
+  button.children[0].style.setProperty("--spool",swatch?.[1] || "#d0d9ce");
+  button.children[2].textContent=label;
+}
+
+function showSpoolMatch() {
+  const entry=rack[activeSpool-1], match=shadeFromLabel(entry);
+  byId("spoolMatch").hidden=!match || spoolSwatch(entry)?.[1]===match.color;
+  byId("spoolMatchName").textContent=match?"Madeira lists #1812 as Cement.":"";
+  byId("spoolPickerField").hidden=entry.choice!=="custom";
+  byId("clearSpool").disabled=!hasSpool(entry);
+}
+
+function selectSpool(needle, focus=false) {
+  activeSpool=needle;
+  for (let index=0;index<rack.length;index++) updateSpoolButton(index);
+  const entry=rack[needle-1];
+  byId("spoolEditorTitle").textContent="Spool "+needle;
+  byId("needleNumber").textContent="Feeds needle "+needle;
+  byId("spoolBrand").value=entry.brand;
+  byId("spoolCode").value=entry.code;
+  byId("spoolWeight").value=entry.weight;
+  byId("spoolColor").value=entry.choice;
+  byId("spoolHex").value=entry.color || "#808080";
+  byId("nextSpool").disabled=needle===10;
+  showSpoolMatch();
+  if (focus) byId("spoolCode").focus();
+}
+
+function updateActiveSpool(change) {
+  const index=activeSpool-1;
+  rack[index]=normalSpool({...rack[index],...change});
+  updateSpoolButton(index);
+  showSpoolMatch();
+  try {
+    localStorage.setItem(rackKey,JSON.stringify(rack));
+    rackStatus();
+  } catch { rackStatus(false); }
+  renderNeedleOrder();
+}
+
+function showRack() {
+  for (const [row,needles] of [["Back row",[10,8,6,4,2]],["Front row",[9,7,5,3,1]]]) {
+    const title=document.createElement("p");
+    title.className="rack-row-label";
+    title.textContent=row;
+    const grid=document.createElement("div");
+    grid.className="spool-row";
+    for (const needle of needles) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="spool-button";
+      const chip=document.createElement("span");
+      chip.className="spool-face";
+      chip.setAttribute("aria-hidden","true");
+      const number=document.createElement("span");
+      number.className="spool-number";
+      number.textContent=needle;
+      const value=document.createElement("span");
+      value.className="spool-value";
+      button.append(chip,number,value);
+      button.addEventListener("click",()=>selectSpool(needle,true));
+      spoolButtons[needle-1]=button;
+      grid.append(button);
+    }
+    byId("spoolRack").append(title,grid);
+  }
+  const color=byId("spoolColor");
+  Object.entries(threadChoices).forEach(([key,[name]])=>color.append(new Option(name,key)));
+  color.append(new Option("Custom swatch","custom"));
+  selectSpool(1);
+  rackStatus();
+}
+
+function setMachinePage(setup) {
+  byId("machineSetup").hidden=!setup;
+  byId("designWorkspace").hidden=setup;
+  byId("openRack").setAttribute("aria-pressed",String(setup));
+  window.scrollTo(0,0);
+  if (setup) {
+    byId("machineTitle").focus({preventScroll:true});
+  } else {
+    byId("workspaceTitle").focus({preventScroll:true});
+    resizePreview();
+    repaintPreview();
+  }
+}
+
+function commitSpoolCode() {
+  const parsed=parseSpoolLabel(byId("spoolCode").value);
+  updateActiveSpool(parsed);
+  byId("spoolCode").value=rack[activeSpool-1].code;
+  byId("spoolWeight").value=rack[activeSpool-1].weight;
+}
+
+function getRgb(hex) {
+  return [1,3,5].map(index=>parseInt(hex.slice(index,index+2),16));
+}
+
+function threadPlan(groups) {
+  const loaded=loadedThreads();
+  return groups.map((group,index)=>{
+    const key=[index,group.kind,group.color].join(":");
+    const ordered=loaded.map(thread=>({...thread,distance:thread.color?rgbDistance(getRgb(group.color),getRgb(thread.color)):Infinity}))
+      .sort((a,b)=>a.distance-b.distance || a.needle-b.needle);
+    const override=needleOverrides.get(key);
+    const chosen=override===0?null:(ordered.find(thread=>thread.needle===override) || ordered.find(thread=>Number.isFinite(thread.distance)) || null);
+    return {group,key,ordered,chosen,manual:override===0 || Boolean(chosen && chosen.needle===override)};
+  });
+}
+
+function renderNeedleOrder() {
+  const panel=byId("threadOrder"), list=byId("threadSteps");
+  const groups=result?.groups || [];
+  panel.hidden=!groups.length;
+  list.replaceChildren();
+  threadPlan(groups).forEach(({group,key,ordered,chosen,manual},index)=>{
+    const item=document.createElement("li");
+    const swatch=document.createElement("span");
+    swatch.className="thread-dot";
+    swatch.style.backgroundColor=group.color;
+    swatch.setAttribute("aria-hidden","true");
+    const menu=document.createElement("select");
+    menu.setAttribute("aria-label","Needle for thread step "+(index+1));
+    menu.append(new Option("Choose or load a spool","0"));
+    ordered.forEach(thread=>menu.append(new Option("Needle "+thread.needle+" · "+thread.name,String(thread.needle))));
+    menu.value=String(chosen?.needle || 0);
+    menu.addEventListener("change",()=>{
+      needleOverrides.set(key,Number(menu.value));
+      renderNeedleOrder();
+    });
+    const match=chosen && !manual && chosen.distance>35**2?" · Check suggested color":"";
+
+    const name=nearestThreadName(group.color);
+    swatch.title=group.color.toUpperCase();
+    const row=document.createElement("div");
+    row.className="thread-row";
+    const label=document.createElement("span");
+    label.className="thread-label";
+    const text=document.createElement("span");
+    const role=document.createElement("small");
+    role.textContent=group.kind;
+    text.append(name,role);
+    label.append(swatch,text);
+    row.append(label,menu);
+    if (match) {
+      const warning=document.createElement("span");
+      warning.className="thread-warning";
+      warning.textContent="Check the suggested color.";
+      row.append(warning);
+    }
+    item.append(row);
+    list.append(item);
+  });
+}
+
+function offscreen(width,height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function changeItem() {
+  const item = items[byId("garment").value];
+  byId("fabric").value = item.color;
+  byId("hoop").value = byId("garment").value === "hat" ? "cap" : "mighty";
+  byId("location").replaceChildren(...item.positions.map(([name],index) => new Option(name,index)));
+  byId("location").add(new Option("Custom placement","custom"));
+  const position=item.positions[0];
+  placement=position.slice(1);
+  update();
+}
+
+function changeLocation() {
+  const position = items[byId("garment").value].positions[Number(byId("location").value)];
+  if (position) placement = position.slice(1);
+  repaintPreview();
+}
+
+async function loadImage(file) {
+  if (!file) return;
+  const request = ++loadNumber;
+  const url = URL.createObjectURL(file);
+  try {
+    const next = new Image();
+    next.src = url;
+    await next.decode();
+    if (request !== loadNumber) return;
+    picture = next;
+    filename = file.name.replace(/\.[^.]+$/,"") || "embroidery";
+    byId("imageName").textContent = file.name;
+    const scale=80/Math.max(next.naturalWidth,next.naturalHeight);
+    const thumbnail=offscreen(Math.max(1,Math.round(next.naturalWidth*scale)),Math.max(1,Math.round(next.naturalHeight*scale)));
+    thumbnail.getContext("2d").drawImage(next,0,0,thumbnail.width,thumbnail.height);
+    byId("pictureThumb").src=thumbnail.toDataURL("image/png");
+    byId("pictureLoaded").hidden=false;
+    byId("pictureEmpty").hidden=true;
+    byId("pictureOptions").hidden=false;
+    preparePicture();
+  } catch {
+    if (request === loadNumber) {
+      byId("status").textContent = "That picture could not be opened. Try a PNG, JPEG, or WebP.";
+      byId("status").classList.add("error");
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function clearArtwork() {
+  loadNumber++;
+  picture=null;
+  filename="embroidery";
+  pictureMask=null;
+  threadColors=[];
+  byId("picture").value="";
+  byId("pictureThumb").removeAttribute("src");
+  byId("imageName").textContent="";
+  byId("pictureLoaded").hidden=true;
+  byId("pictureEmpty").hidden=false;
+  byId("pictureOptions").hidden=true;
+  renderSwatches();
+  update();
+  byId("choosePicture").focus();
+}
+
+function removeEdgeBackground(data,width,height,visible) {
+  const corners = [0,width-1,width*(height-1),width*height-1].filter(i => visible[i]);
+  if (corners.length < 3) return;
+  const colors = corners.map(i => data.slice(i*4,i*4+3));
+  const background = colors.find(candidate => colors.filter(color => rgbDistance(candidate,color) < 1600).length >= 3);
+  if (!background) return;
+  const queue = [];
+  const visited = new Uint8Array(width*height);
+  function add(index) {
+    if (visited[index]) return;
+    visited[index] = 1;
+    if (!visible[index] || rgbDistance(background,data.subarray(index*4,index*4+3)) <= 1800) {
+      visible[index] = 0;
+      queue.push(index);
+    }
+  }
+  for (let x=0;x<width;x++) { add(x); add((height-1)*width+x); }
+  for (let y=0;y<height;y++) { add(y*width); add(y*width+width-1); }
+  for (let i=0;i<queue.length;i++) {
+    const at = queue[i];
+    if (at%width) add(at-1);
+    if (at%width < width-1) add(at+1);
+    if (at>=width) add(at-width);
+    if (at<(height-1)*width) add(at+width);
+  }
+}
+
+function paletteFor(histogram,limit) {
+  const groups = [histogram];
+  function range(group) {
+    return [0,1,2].map(axis => {
+      let low = 255, high = 0;
+      for (const entry of group) {
+        low = Math.min(low,entry.rgb[axis]);
+        high = Math.max(high,entry.rgb[axis]);
+      }
+      return high-low;
+    });
+  }
+  while (groups.length < limit) {
+    let selected = -1, axis = 0, best = 0;
+    groups.forEach((group,index) => {
+      if (group.length < 2) return;
+      const ranges = range(group);
+      const channel = ranges.indexOf(Math.max(...ranges));
+      const score = ranges[channel] * Math.sqrt(group.reduce((sum,entry) => sum+entry.count,0));
+      if (score>best) { selected=index; axis=channel; best=score; }
+    });
+    if (selected<0) break;
+    const group = groups[selected].sort((a,b) => a.rgb[axis]-b.rgb[axis]);
+    const midpoint = group.reduce((sum,entry) => sum+entry.count,0)/2;
+    let cut = 0, count = 0;
+    while (cut<group.length-1 && count<midpoint) count += group[cut++].count;
+    groups.splice(selected,1,group.slice(0,cut),group.slice(cut));
+  }
+  return groups.map(group => {
+    const count = group.reduce((sum,entry) => sum+entry.count,0);
+    return [0,1,2].map(axis => group.reduce((sum,entry) => sum+entry.rgb[axis]*entry.count,0)/count);
+  });
+}
+
+function preparePicture() {
+  if (!picture) { update(); return; }
+  const scale = 320/Math.max(picture.naturalWidth,picture.naturalHeight);
+  const w = Math.max(1,Math.round(picture.naturalWidth*scale));
+  const h = Math.max(1,Math.round(picture.naturalHeight*scale));
+  const source = offscreen(w,h).getContext("2d");
+  source.drawImage(picture,0,0,w,h);
+  const pixels = source.getImageData(0,0,w,h).data;
+  const visible = Uint8Array.from({length:w*h},(_,i) => pixels[i*4+3]>=128 ? 1 : 0);
+  if (byId("remove").checked) removeEdgeBackground(pixels,w,h,visible);
+  const histogram = new Map();
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for (let i=0;i<visible.length;i++) {
+    if (!visible[i]) continue;
+    const x=i%w,y=Math.floor(i/w);
+    x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
+    const rgb = [pixels[i*4],pixels[i*4+1],pixels[i*4+2]];
+    const key = (rgb[0]>>3)*1024+(rgb[1]>>3)*32+(rgb[2]>>3);
+    const existing = histogram.get(key);
+    if (existing) existing.count++;
+    else histogram.set(key,{count:1,rgb});
+  }
+  if (!histogram.size) {
+    pictureMask=null; threadColors=[];
+    renderSwatches();
+    update();
+    return;
+  }
+  const colors=paletteFor([...histogram.values()],Number(byId("count").value));
+  const width=x1-x0+1,height=y1-y0+1;
+  const labels=new Int8Array(width*height).fill(-1);
+  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+    const index=(y+y0)*w+x+x0;
+    if (!visible[index]) continue;
+    let nearest=0, distance=Infinity;
+    colors.forEach((color,i) => {
+      const candidate=rgbDistance(color,pixels.subarray(index*4,index*4+3));
+      if (candidate<distance) { nearest=i; distance=candidate; }
+    });
+    labels[y*width+x]=nearest;
+  }
+  pictureMask={width,height,labels};
+  threadColors=colors.map(colorHex);
+  renderSwatches();
+  update();
+}
+
+function renderSwatches() {
+  const swatches=byId("swatches");
+  swatches.replaceChildren();
+  byId("threadSection").hidden=!threadColors.length;
+  threadColors.forEach((color,index) => {
+    const label=document.createElement("label");
+    label.className="chip";
+    const input=document.createElement("input");
+    input.type="color"; input.value=color;
+    input.setAttribute("aria-label","Picture thread "+(index+1));
+    input.addEventListener("input",() => { threadColors[index]=input.value; update(); });
+    label.append(input,"Color "+(index+1));
+    swatches.append(label);
+  });
+}
+
+let reliefPreview=false;
+let shadePaletteKey="";
+const shadeOverrides={highlight:null,shadow:null};
+
+function defaultShadeIndex(colors,labels) {
+  const counts=colors.map(()=>0);
+  for (const index of labels) if (index>=0) counts[index]++;
+  return colors.reduce((best,color,index)=>{
+    function score(rgb,count) {
+      const light=(Math.max(...rgb)+Math.min(...rgb))/2;
+      const chroma=Math.max(...rgb)-Math.min(...rgb);
+      return count * (light < 28 || light > 236 ? .15 : 1) * (chroma >= 25 ? 1 : .65);
+    }
+    return score(getRgb(color),counts[index])>score(getRgb(colors[best]),counts[best])?index:best;
+  },0);
+}
+
+function selectedShadeIndex() {
+  if (!pictureMask || !threadColors.length) return 0;
+  const selection=byId("shadeTarget").value;
+  return selection==="auto" || selection===""
+    ? defaultShadeIndex(threadColors,pictureMask.labels)
+    : Math.min(threadColors.length-1,Number(selection));
+}
+
+function shadingColors(index,strength) {
+  const base=threadColors[index];
+  const strong=strength==="strong";
+  return {
+    highlight:shadeOverrides.highlight || shadedColor(base,strong ? .42 : .26),
+    shadow:shadeOverrides.shadow || shadedColor(base,strong ? -.36 : -.23)
+  };
+}
+
+function syncEffectControls() {
+  const strength=byId("shadeMode");
+  const target=byId("shadeTarget");
+  const paletteKey=threadColors.join(",");
+  if (paletteKey!==shadePaletteKey || !target.options.length) {
+    const selection=target.value;
+    target.replaceChildren(new Option("Choose automatically","auto"),
+      ...threadColors.map((color,index)=>new Option("Color "+(index+1)+" · "+nearestThreadName(color),String(index))));
+    target.value=[...target.options].some(option=>option.value===selection)?selection:"auto";
+    shadePaletteKey=paletteKey;
+  }
+  strength.disabled=!pictureMask;
+  byId("shadeControls").hidden=!pictureMask || strength.value==="none";
+  byId("shadeNoPicture").hidden=Boolean(pictureMask);
+  byId("raisedLetters").disabled=!ethernetApp || !byId("letters").value.trim();
+  if (!byId("shadeControls").hidden) {
+    const tones=shadingColors(selectedShadeIndex(),strength.value);
+    byId("shadeHighlight").value=tones.highlight;
+    byId("shadeShadow").value=tones.shadow;
+    byId("shadeAuto").hidden=!shadeOverrides.highlight && !shadeOverrides.shadow;
+  }
+}
+
+function directionalShade(layer,index,{highlight,shadow,light,band}) {
+  const {width,height}=layer;
+  const original=layer.labels;
+  const labels=original.slice();
+  const colors=layer.colors.slice();
+  const base=colors[index];
+  const colorIndex=color=>{
+    const same=colors.findIndex(existing=>existing.toLowerCase()===color.toLowerCase());
+    if (same>=0) return same;
+    colors.push(color);
+    return colors.length-1;
+  };
+  const lit=colorIndex(highlight);
+  const dark=colorIndex(shadow);
+  const dx=(light==="right"?1:-1)*Math.max(1,Math.round(band*.66*width/layer.w));
+  const dy=-Math.max(1,Math.round(band*.85*height/layer.h));
+  let changed=0;
+  function edgeToward(x,y,sx,sy) {
+    for (const fraction of [.5,1]) {
+      const nx=x+Math.round(sx*fraction), ny=y+Math.round(sy*fraction);
+      if (nx<0 || ny<0 || nx>=width || ny>=height || original[ny*width+nx]!==index) return true;
+    }
+    return false;
+  }
+  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+    const at=y*width+x;
+    if (original[at]!==index || (lit===index && dark===index)) continue;
+    const litSide=edgeToward(x,y,dx,dy);
+    const darkSide=edgeToward(x,y,-dx,-dy);
+    if (litSide===darkSide) continue;
+    const next=litSide?lit:dark;
+    if (next===index) continue;
+    labels[at]=next;
+    changed++;
+  }
+  if (!changed) return layer;
+  const used=new Set(labels);
+  return {...layer,labels,colors,shaded:true,shadeBase:base,
+    toneRoles:Object.fromEntries([[lit,"Highlight"],[dark,"Shadow"]].filter(([i])=>i>=layer.colors.length && used.has(i)).map(([i,role])=>[colors[i].toLowerCase(),role]))};
+}
+
+function pictureLayer(width) {
+  const layer={...pictureMask,w:width,h:width*pictureMask.height/pictureMask.width,colors:threadColors,kind:"Picture",x:0,y:0};
+  const strength=byId("shadeMode").value;
+  if (strength==="none") return layer;
+  const index=selectedShadeIndex();
+  return directionalShade(layer,index,{...shadingColors(index,strength),
+    light:byId("shadeLight").value,band:strength==="strong"?2:1.3});
+}
+
+function nearestThreadName(color) {
+  const rgb=getRgb(color);
+  return Object.values(threadChoices).reduce((closest,entry)=>rgbDistance(rgb,getRgb(entry[1]))<
+    rgbDistance(rgb,getRgb(closest[1]))?entry:closest)[0];
+}
+
+function effectNames(layers) {
+  const names=[];
+  if (layers.some(layer=>layer.shaded)) names.push("Shaded artwork");
+  if (layers.some(layer=>layer.finish==="raised")) names.push("Raised satin lettering");
+  return names;
+}
+
+function setReliefPreview() {
+  reliefPreview=!reliefPreview;
+  byId("reliefPreview").setAttribute("aria-pressed",String(reliefPreview));
+  byId("reliefNote").hidden=!reliefPreview;
+  repaintPreview();
+}
+
+function textLayer(text,heightMm) {
+  const size=180;
+  const font="bold "+size+"px "+byId("letterFont").value;
+  const measure=offscreen(1,1).getContext("2d");
+  measure.font=font;
+  const metrics=measure.measureText(text);
+  const left=Math.ceil(metrics.actualBoundingBoxLeft || 0);
+  const right=Math.ceil(metrics.actualBoundingBoxRight || metrics.width);
+  const top=Math.ceil(metrics.actualBoundingBoxAscent || size);
+  const bottom=Math.ceil(metrics.actualBoundingBoxDescent || 0);
+  const width=Math.max(1,left+right+4),height=Math.max(1,top+bottom+4);
+  const canvas=offscreen(width,height);
+  const ink=canvas.getContext("2d");
+  ink.font=font;
+  ink.fillText(text,left+2,top+2);
+  const pixels=ink.getImageData(0,0,width,height).data;
+  const labels=Int8Array.from({length:width*height},(_,i) => pixels[i*4+3]>127 ? 0 : -1);
+  return {width,height,labels,w:heightMm*width/height,h:heightMm,colors:[byId("letterColor").value],kind:"Lettering"};
+}
+
+function buildDesign() {
+  const selection=byId("hoop").value;
+  byId("custom").hidden=selection!=="custom";
+  const hoop=hoopSizes[selection] || [byId("customW").valueAsNumber*25.4,byId("customH").valueAsNumber*25.4];
+  byId("hoopHint").textContent=hoop.every(Number.isFinite)
+    ? "Sewing area used for this preview: "+inch(hoop[0])+"″ × "+inch(hoop[1])+"″."
+    : "Enter the usable width and height of your hoop.";
+  const layers=[];
+  const letters=byId("letters").value.trim();
+  const width=byId("width").valueAsNumber*25.4;
+  const height=byId("letterHeight").valueAsNumber*25.4;
+  if ((pictureMask && !Number.isFinite(width)) || (letters && !Number.isFinite(height))) {
+    return {layers,hoop,w:0,h:0,groups:[],message:"Enter a size for your picture and lettering."};
+  }
+  if (pictureMask && Number.isFinite(width) && width>0) {
+    layers.push(pictureLayer(width));
+  }
+  if (letters && Number.isFinite(height) && height>0) {
+    const layer=textLayer(letters,height);
+    layer.x=0; layer.y=0;
+    layer.finish=ethernetApp && byId("raisedLetters").checked?"raised":"standard";
+    if (layers.length) {
+      const pictureHeight=layers[0].h;
+      const position=byId("letterPosition").value;
+      if (position==="above") layer.y=-(pictureHeight+layer.h)/2-3;
+      if (position==="below") layer.y=(pictureHeight+layer.h)/2+3;
+    }
+    layers.push(layer);
+  }
+  if (!layers.length) return {layers,hoop,w:0,h:0,groups:[],message:picture?"No stitchable artwork. Try turning off background removal.":""};
+  const ymin=Math.min(...layers.map(layer => layer.y-layer.h/2));
+  const ymax=Math.max(...layers.map(layer => layer.y+layer.h/2));
+  layers.forEach(layer => { layer.y-=(ymax+ymin)/2; });
+  const w=Math.max(...layers.map(layer => layer.w)),h=ymax-ymin;
+  const sizesValid=(!pictureMask || byId("width").validity.valid) && (!letters || byId("letterHeight").validity.valid);
+  const hoopValid=selection!=="custom" || (byId("customW").validity.valid && byId("customH").validity.valid);
+  const fitPossible=hoopValid && hoop.every(value=>Number.isFinite(value) && value>4) && sizesValid;
+  const valid=fitPossible && w<=hoop[0]-4 && h<=hoop[1]-4;
+  if (!valid) return {layers,hoop,w,h,groups:[],canFit:fitPossible,message:"This design is too large for the selected sewing area, or a size is invalid. Reduce the picture or lettering size."};
+  if (ethernetApp) return {layers,hoop,w,h,groups:[],canPlan:true,message:""};
+  const groups=layers.flatMap(makeStitches);
+  return {layers,hoop,w,h,groups,message:groups.length?"":"No stitchable shapes at this size. Try larger lettering or simpler artwork."};
+}
+
+function makeStitches(layer) {
+  const rows=Math.max(1,Math.floor(layer.h/.46));
+  const columns=Math.max(1,Math.ceil(layer.w/.25));
+  const runs=layer.colors.map(() => []);
+  for (let row=0;row<rows;row++) {
+    const y=(row+.5)*layer.h/rows;
+    const sourceY=Math.min(layer.height-1,Math.floor(y/layer.h*layer.height));
+    const labelAt=column => layer.labels[sourceY*layer.width+Math.min(layer.width-1,Math.floor((column+.5)/columns*layer.width))];
+    let start=0, label=labelAt(0);
+    for (let column=1;column<=columns;column++) {
+      const next=column===columns?-2:labelAt(column);
+      if (next===label) continue;
+      const left=start*layer.w/columns,right=column*layer.w/columns;
+      if (label>=0 && right-left>=.66) {
+        runs[label].push({row,y:y-layer.h/2+layer.y,left:left-layer.w/2+layer.x,right:right-layer.w/2+layer.x});
+      }
+      start=column; label=next;
+    }
+  }
+  return runs.map((segments,index) => ({segments,color:layer.colors[index],kind:layer.kind}))
+    .filter(group => group.segments.length>=2)
+    .sort((a,b) => b.segments.length-a.segments.length)
+    .map(group => ({color:group.color,kind:group.kind,paths:joinRows(group.segments)}));
+}
+
+function joinRows(segments) {
+  const paths=[];
+  let live=[];
+  let row=-1;
+  let current=[];
+  for (const segment of segments) {
+    if (segment.row!==row) {
+      live=segment.row===row+1?current:[];
+      current=[];
+      row=segment.row;
+    }
+    const scored=live.map(candidate => ({candidate,overlap:Math.min(candidate.right,segment.right)-Math.max(candidate.left,segment.left)}))
+      .filter(entry => entry.overlap>.35).sort((a,b) => b.overlap-a.overlap);
+    let path,reverse=false;
+    if (scored.length) {
+      const match=scored[0].candidate;
+      live=live.filter(candidate => candidate!==match);
+      path=match.path;
+      reverse=!match.reverse;
+    } else {
+      path=[];
+      paths.push(path);
+    }
+    const edge=.13;
+    const left=segment.left+edge,right=segment.right-edge;
+    const start=reverse?right:left,end=reverse?left:right;
+    const sections=Math.max(1,Math.ceil(Math.abs(end-start)/2.6));
+    const startX=Math.round(start*10), y=Math.round(-segment.y*10);
+    if (path.length) {
+      const [lastX,lastY]=path[path.length-1];
+      const bridge=Math.max(1,Math.ceil(Math.hypot(startX-lastX,y-lastY)/24));
+      for (let j=1;j<bridge;j++) path.push([Math.round(lastX+(startX-lastX)*j/bridge),Math.round(lastY+(y-lastY)*j/bridge)]);
+    }
+    for (let i=0;i<=sections;i++) path.push([Math.round((start+(end-start)*i/sections)*10),y]);
+    current.push({...segment,path,reverse});
+  }
+  return paths.filter(path => path.length>=4);
+}
+
+function dstBytes(groups,name) {
+  const xBits=[[0,1,2],[1,1,2],[0,4,8],[1,4,8],[2,4,8]];
+  const yBits=[[0,128,64],[1,128,64],[0,32,16],[1,32,16],[2,32,16]];
+  const bytes=[];
+  let x=0,y=0,minX=0,maxX=0,minY=0,maxY=0;
+  function encode(delta,bits,out) {
+    for (const [byte,positive,negative] of bits) {
+      const remainder=((delta%3)+3)%3;
+      const digit=remainder===2?-1:remainder;
+      delta=(delta-digit)/3;
+      if (digit) out[byte]|=digit>0?positive:negative;
+    }
+    if (delta) throw new Error("Stitch movement exceeds the DST limit.");
+  }
+  function move(nx,ny,flag) {
+    const sx=x,sy=y;
+    const parts=Math.max(1,Math.ceil(Math.max(Math.abs(nx-x),Math.abs(ny-y))/110));
+    for (let i=1;i<=parts;i++) {
+      const tx=Math.round(sx+(nx-sx)*i/parts),ty=Math.round(sy+(ny-sy)*i/parts);
+      const out=[0,0,flag];
+      encode(tx-x,xBits,out); encode(ty-y,yBits,out);
+      bytes.push(...out);
+      x=tx; y=ty;
+      minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+      minY=Math.min(minY,y); maxY=Math.max(maxY,y);
+    }
+  }
+  function tie(point,next) {
+    const dx=next[0]-point[0],dy=next[1]-point[1];
+    const distance=Math.hypot(dx,dy);
+    if (!distance) return;
+    const ratio=Math.min(.38,6/distance);
+    const knot=[Math.round(point[0]+dx*ratio),Math.round(point[1]+dy*ratio)];
+    if (knot[0]===point[0] && knot[1]===point[1]) return;
+    move(knot[0],knot[1],3); move(point[0],point[1],3);
+  }
+  groups.forEach((group,index) => {
+    if (index) bytes.push(0,0,195);
+    group.paths.forEach(path => {
+      const first=path[0],last=path[path.length-1];
+      if (x!==first[0] || y!==first[1]) move(first[0],first[1],131);
+      tie(first,path[1]);
+      for (let i=1;i<path.length;i++) {
+        if (x!==path[i][0] || y!==path[i][1]) move(...path[i],3);
+      }
+      tie(last,path[path.length-2]);
+      // A three-jump sequence requests a trim on Tajima-compatible controllers.
+      move(x,y,131); move(x,y,131); move(x,y,131);
+    });
+  });
+  bytes.push(0,0,243);
+  const unsigned=(value,digits) => String(value).padStart(digits," ");
+  const signed=value => (value<0?"-":"+")+unsigned(Math.abs(value),5);
+  const header=[
+    "LA:"+name.padEnd(16," ").slice(0,16),"ST:"+unsigned(bytes.length/3-1,7),
+    "CO:"+unsigned(groups.length-1,3),"+X:"+unsigned(maxX,5),"-X:"+unsigned(-minX,5),
+    "+Y:"+unsigned(maxY,5),"-Y:"+unsigned(-minY,5),"AX:"+signed(x),"AY:"+signed(y),
+    "MX:"+signed(0),"MY:"+signed(0),"PD:******",""
+  ].join("\r")+"\x1a";
+  const output=new Uint8Array(512+bytes.length).fill(32);
+  output.set(new TextEncoder().encode(header));
+  output.set(bytes,512);
+  return output;
+}
+
+const silhouettes={
+  shirt:"M257 90 L190 111 93 196 158 263 196 230 196 435 Q330 463 464 435 L464 230 502 263 567 196 470 111 403 90 Q387 147 330 148 Q273 147 257 90Z",
+  hat:"M139 293 Q144 160 231 137 Q316 103 400 144 Q480 179 483 294 Q567 310 568 348 Q557 389 446 385 Q366 384 301 338 Q203 350 139 293Z",
+  towel:"M185 69 Q173 70 171 83 L171 422 Q171 436 186 436 L474 436 Q489 436 489 422 L489 83 Q489 69 474 69Z",
+  bag:"M174 193 L486 193 465 429 Q330 455 195 429Z"
+};
+
+const fabricPaths=new Map();
+let weavePattern;
+
+function shadedColor(color,mix) {
+  return colorHex(getRgb(color).map(value=>mix>=0?value+(255-value)*mix:value*(1+mix)));
+}
+
+function fabricWeave() {
+  if (!weavePattern) {
+    const tile=offscreen(6,6);
+    const ink=tile.getContext("2d");
+    ink.fillStyle="#fff7e81a";
+    ink.fillRect(0,0,3,1);
+    ink.fillRect(3,3,3,1);
+    ink.fillStyle="#34282013";
+    ink.fillRect(3,1,3,1);
+    ink.fillRect(0,4,3,1);
+    weavePattern=view.createPattern(tile,"repeat");
+  }
+  return weavePattern;
+}
+
+function clothGradient(color) {
+  const light=view.createLinearGradient(165,85,490,446);
+  light.addColorStop(0,shadedColor(color,.15));
+  light.addColorStop(.55,color);
+  light.addColorStop(1,shadedColor(color,-.15));
+  return light;
+}
+
+function drawItem(key) {
+  const color=byId("fabric").value;
+  view.fillStyle=clothGradient(color);
+  view.strokeStyle="#38564d";
+  view.lineWidth=2;
+  if (key==="bag") {
+    view.beginPath();
+    view.moveTo(264,208); view.bezierCurveTo(248,65,412,65,396,208);
+    view.lineWidth=22; view.strokeStyle="#38564d"; view.stroke();
+    view.lineWidth=18; view.strokeStyle=byId("fabric").value; view.stroke();
+  }
+  view.lineWidth=2;
+  view.strokeStyle="#38564d";
+  if (!fabricPaths.has(key)) fabricPaths.set(key,new Path2D(silhouettes[key]));
+  const path=fabricPaths.get(key);
+  view.save();
+  view.shadowColor="#293b2b3a"; view.shadowBlur=20; view.shadowOffsetY=11;
+  view.fill(path);
+  view.restore();
+  view.fillStyle=fabricWeave();
+  view.fill(path);
+  view.strokeStyle=shadedColor(color,-.42);
+  view.stroke(path);
+  view.lineWidth=1.5;
+  view.strokeStyle="#183a324c";
+  const seams={
+    shirt:"M256 104 Q277 163 330 164 Q383 163 404 104 M204 423 Q330 448 456 423",
+    hat:"M330 128 Q400 181 399 297 M141 292 Q325 324 483 294",
+    towel:"M184 91 H476 V415 H184Z M185 384 H475 M185 394 H475",
+    bag:"M183 208 H477 M207 416 Q330 439 453 416"
+  };
+  view.stroke(new Path2D(seams[key]));
+}
+
+function threadPath(group) {
+  if (!stitchGeometry.has(group)) {
+    const geometry=new Path2D();
+    for (const path of group.paths) {
+      geometry.moveTo(path[0][0]/10,-path[0][1]/10);
+      for (let index=1;index<path.length;index++) {
+        geometry.lineTo(path[index][0]/10,-path[index][1]/10);
+      }
+    }
+    stitchGeometry.set(group,geometry);
+  }
+  return stitchGeometry.get(group);
+}
+
+function drawThreads(cx,cy,scale) {
+  view.save();
+  view.translate(cx,cy);
+  view.scale(scale,scale);
+  view.lineWidth=.36;
+  view.lineCap="round";
+  view.lineJoin="round";
+  if (reliefPreview) {
+    view.save();
+    view.globalAlpha=.21;
+    view.translate(.18,.27);
+    view.lineWidth=.6;
+    view.strokeStyle="#332a22";
+    for (const group of result.groups) view.stroke(threadPath(group));
+    view.restore();
+  }
+  for (const group of result.groups) {
+    const geometry=threadPath(group);
+    view.strokeStyle=group.color;
+    view.stroke(geometry);
+    if (reliefPreview) {
+      view.save();
+      view.translate(-.045,-.085);
+      view.lineWidth=.115;
+      view.globalAlpha=.64;
+      view.strokeStyle=shadedColor(group.color,.43);
+      view.stroke(geometry);
+      view.restore();
+    }
+  }
+  view.restore();
+}
+
+function artworkBitmap(layer) {
+  if (!artworkGeometry.has(layer)) {
+    const canvas=offscreen(layer.width,layer.height);
+    const context=canvas.getContext("2d");
+    const pixels=context.createImageData(layer.width,layer.height);
+    const rgb=layer.colors.map(getRgb);
+    layer.labels.forEach((color,index) => {
+      if (color>=0) pixels.data.set([...rgb[color],255],index*4);
+    });
+    context.putImageData(pixels,0,0);
+    artworkGeometry.set(layer,canvas);
+  }
+  return artworkGeometry.get(layer);
+}
+
+function drawArtwork(cx,cy,scale) {
+  for (const layer of result.layers) {
+    view.drawImage(artworkBitmap(layer),cx+(layer.x-layer.w/2)*scale,cy+(layer.y-layer.h/2)*scale,layer.w*scale,layer.h*scale);
+  }
+}
+
+function garmentScale() {
+  return byId("garment").value==="hat"?1.55:1.3;
+}
+
+function placementBox() {
+  const scale=garmentScale();
+  return [result?.w ? result.w*scale/2 : 35,result?.h ? result.h*scale/2 : 26];
+}
+
+function drawPlacement() {
+  const [x,y]=placement;
+  const scale=garmentScale();
+  if (result.groups.length) drawThreads(x,y,scale);
+  else if (result.layers.length) drawArtwork(x,y,scale);
+  if (result.layers.length && !placementOutline && previewGesture?.type!=="design") return;
+  const [halfW,halfH]=placementBox();
+  const zoom=cameras.garment.zoom;
+  const pad=4/zoom;
+  if (!result.layers.length) {
+    view.fillStyle="#fbf7ecdb";
+    view.beginPath();
+    view.roundRect(x-54,y-17,108,34,8);
+    view.fill();
+    view.font="650 12px system-ui, sans-serif";
+    view.textAlign="center";
+    view.textBaseline="middle";
+    view.fillStyle="#35483d";
+    view.fillText("Design goes here",x,y+1);
+    return;
+  }
+  view.strokeStyle="#285d4d";
+  view.lineWidth=1.25/zoom;
+  view.setLineDash([5/zoom,4/zoom]);
+  view.strokeRect(x-halfW-pad,y-halfH-pad,2*(halfW+pad),2*(halfH+pad));
+  view.setLineDash([]);
+}
+
+function drawHoop() {
+  if (!result.hoop.every(value=>Number.isFinite(value) && value>0)) return;
+  const [w,h]=result.hoop;
+  const scale=Math.min(550/w,390/h);
+  const x=viewportWidth/2,y=viewportHeight/2;
+  const halfW=w*scale/2,halfH=h*scale/2;
+  view.beginPath();
+  view.roundRect(x-halfW,y-halfH,2*halfW,2*halfH,17);
+  view.save();
+  view.shadowColor="#293b2b30"; view.shadowBlur=14; view.shadowOffsetY=8;
+  view.fillStyle=clothGradient(byId("fabric").value);
+  view.fill();
+  view.restore();
+  view.fillStyle=fabricWeave();
+  view.fill();
+  view.strokeStyle="#3e564b";
+  view.lineWidth=8;
+  view.stroke();
+  view.strokeStyle="#78907e";
+  view.lineWidth=2;
+  view.stroke();
+  const zoom=cameras.stitch.zoom;
+  view.setLineDash([6/zoom,6/zoom]);
+  view.lineWidth=1/zoom;
+  view.beginPath();
+  view.moveTo(x-halfW,y); view.lineTo(x+halfW,y);
+  view.moveTo(x,y-halfH); view.lineTo(x,y+halfH);
+  view.strokeStyle="#15363162"; view.stroke();
+  view.setLineDash([]);
+  if (result.groups.length) drawThreads(x,y,scale);
+  else if (result.layers.length) drawArtwork(x,y,scale);
+}
+
+function drawPreview() {
+  if (!result) return;
+  const camera=cameras[mode];
+  view.setTransform(stage.width/viewportWidth,0,0,stage.height/viewportHeight,0,0);
+  const backdrop=view.createRadialGradient(330,205,34,330,251,390);
+  backdrop.addColorStop(0,"#f5f2e8");
+  backdrop.addColorStop(1,"#e8e8dc");
+  view.fillStyle=backdrop;
+  view.fillRect(0,0,viewportWidth,viewportHeight);
+  view.save();
+  view.translate(camera.x,camera.y);
+  view.scale(camera.zoom,camera.zoom);
+  if (mode==="garment") {
+    drawItem(byId("garment").value);
+    drawPlacement();
+  } else drawHoop();
+  view.restore();
+}
+
+function repaintPreview() {
+  if (pendingPaint) return;
+  pendingPaint=requestAnimationFrame(()=>{
+    pendingPaint=0;
+    drawPreview();
+  });
+}
+
+function resizePreview() {
+  const width=stage.getBoundingClientRect().width;
+  if (!width) return;
+  const density=Math.min(window.devicePixelRatio || 1,3);
+  const pixelWidth=Math.round(width*density);
+  const pixelHeight=Math.round(pixelWidth*viewportHeight/viewportWidth);
+  if (stage.width===pixelWidth && stage.height===pixelHeight) return;
+  stage.width=pixelWidth;
+  stage.height=pixelHeight;
+  repaintPreview();
+}
+
+let planningTimer=0;
+let currentPlan=null;
+
+function outlineMask(layer,colorIndex) {
+  const {width,height,labels}=layer;
+  const stride=width+1;
+  const edges=new Uint8Array(stride*(height+1));
+  const moves=[1,stride,-1,-stride];
+  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+    const pixel=y*width+x;
+    if (labels[pixel]!==colorIndex) continue;
+    const vertex=y*stride+x;
+    if (y===0 || labels[pixel-width]!==colorIndex) edges[vertex]|=1;
+    if (x===width-1 || labels[pixel+1]!==colorIndex) edges[vertex+1]|=2;
+    if (y===height-1 || labels[pixel+width]!==colorIndex) edges[vertex+stride+1]|=4;
+    if (x===0 || labels[pixel-1]!==colorIndex) edges[vertex+stride]|=8;
+  }
+  const paths=[];
+  for (let start=0;start<edges.length;start++) {
+    while (edges[start]) {
+      let cursor=start;
+      let direction=moves.findIndex((_,dir)=>edges[start]&(1<<dir));
+      const corners=[cursor];
+      for (;;) {
+        edges[cursor]&=~(1<<direction);
+        cursor+=moves[direction];
+        if (cursor===start) break;
+        const next=[1,0,3,2].map(turn=>(direction+turn)%4).find(dir=>edges[cursor]&(1<<dir));
+        if (next===undefined) throw Error("An outline did not close. Try a simpler picture.");
+        if (next!==direction) corners.push(cursor);
+        direction=next;
+      }
+      if (corners.length<4) continue;
+      const points=corners.map(vertex=>[vertex%stride,Math.floor(vertex/stride)]);
+      const pixelArea=Math.abs(points.reduce((area,[x,y],i)=>{
+        const [nextX,nextY]=points[(i+1)%points.length];
+        return area+x*nextY-y*nextX;
+      },0))/2;
+      if (pixelArea*layer.w*layer.h/(width*height)<.15) continue;
+      paths.push(points.map(([x,y],i)=>{
+        const px=((x/width-.5)*layer.w+layer.x).toFixed(3);
+        const py=((y/height-.5)*layer.h+layer.y).toFixed(3);
+        return (i===0?"M":"L")+px+" "+py;
+      }).join("")+"Z");
+    }
+  }
+  return paths.join("");
+}
+
+function digitizeSpec(design) {
+  const shapes=design.layers.flatMap(layer=>layer.colors.flatMap((color,index)=>{
+    const path=outlineMask(layer,index);
+    return path?[{path,color,kind:layer.kind,finish:layer.finish || "standard"}]:[];
+  }));
+  if (!shapes.length) throw Error("The details are too small to stitch. Increase the size or use a simpler image.");
+  if (new Set(shapes.map(shape=>shape.color.toLowerCase())).size>10 && design.layers.some(layer=>layer.shaded)) {
+    throw Error("Shading raises this design above 10 thread colors. Choose fewer picture colors or turn off shading.");
+  }
+  return {width:design.w,height:design.h,hoop:design.hoop,item:byId("garment").value,shapes};
+}
+
+function readPlannedDst(encoded,colors,layers) {
+  const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0));
+  const groups=colors.map(color=>{
+    const normalized=color.toLowerCase();
+    const layer=[...layers].reverse().find(item=>item.colors.some(original=>original.toLowerCase()===normalized));
+    return {color,kind:layer?.toneRoles?.[normalized] || layer?.kind || "Thread",paths:[]};
+  });
+  const xBits=[[0,1,2],[1,1,2],[0,4,8],[1,4,8],[2,4,8]];
+  const yBits=[[0,128,64],[1,128,64],[0,32,16],[1,32,16],[2,32,16]];
+  const weights=[1,3,9,27,81];
+  let x=0,y=0,xmin=0,xmax=0,ymin=0,ymax=0,step=0,current=null;
+  const delta=(offset,bits)=>bits.reduce((sum,[byte,pos,neg],index)=>sum+
+    ((bytes[offset+byte]&pos?1:0)-(bytes[offset+byte]&neg?1:0))*weights[index],0);
+  for (let index=512;index+2<bytes.length;index+=3) {
+    const flag=bytes[index+2];
+    if (flag===243) break;
+    x+=delta(index,xBits); y+=delta(index,yBits);
+    xmin=Math.min(xmin,x); xmax=Math.max(xmax,x); ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
+    if ((flag&195)===195) { step++; current=null; continue; }
+    if (flag&128) { current=null; continue; }
+    if (!groups[step]) throw Error("The thread order could not be read.");
+    if (!current) {
+      current=[];
+      groups[step].paths.push(current);
+    }
+    current.push([x,y]);
+  }
+  if (step!==groups.length-1 || groups.some(group=>!group.paths.length)) throw Error("The stitch preview could not be verified.");
+  return {bytes,groups,maximumX:Math.max(-xmin,xmax)/10,maximumY:Math.max(-ymin,ymax)/10,
+    w:(xmax-xmin)/10,h:(ymax-ymin)/10};
+}
+
+function queueDigitizing(design) {
+  clearTimeout(planningTimer);
+  currentPlan?.abort();
+  currentPlan=null;
+  if (!design.canPlan) return;
+  const controller=new AbortController();
+  currentPlan=controller;
+  design.pending=true;
+  planningTimer=setTimeout(async()=>{
+    try {
+      const spec=digitizeSpec(design);
+      const response=await fetch("/digitize",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(spec),signal:controller.signal
+      });
+      const data=await response.json();
+      if (!response.ok) throw Error(data.error);
+      if (controller.signal.aborted) return;
+      const plan=readPlannedDst(data.file,data.colors,design.layers);
+      if (plan.maximumX>design.hoop[0]/2-1 || plan.maximumY>design.hoop[1]/2-1) {
+        design.canFit=true;
+        throw Error("Stitches reach too close to the hoop edge. Choose Fit design to hoop or reduce the size.");
+      }
+      Object.assign(design,plan);
+      design.warnings=data.warnings;
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      design.message=error instanceof TypeError?"The digitizer did not respond. Reopen TAC Designs and try again.":error.message;
+    } finally {
+      if (!controller.signal.aborted && result===design) {
+        design.pending=false;
+        renderResult();
+      }
+    }
+  },200);
+}
+
+function finalDst(design,name) {
+  if (!design.bytes) return dstBytes(design.groups,name);
+  const bytes=design.bytes.slice();
+  bytes.set(new TextEncoder().encode(name.padEnd(16," ").slice(0,16)),3);
+  return bytes;
+}
+
+function update() {
+  syncEffectControls();
+  result=buildDesign();
+  result.groups=result.groups.filter(group=>group.paths.length);
+  if (ethernetApp) queueDigitizing(result);
+  renderResult();
+}
+
+function renderResult() {
+  if (result.layers.length && !result.groups.length && !result.message && !result.pending) result.message="The design has no stitches at this size.";
+  const status=byId("status");
+  status.textContent=result.pending?"Preparing the stitches…":result.message || (result.groups.length
+    ? inch(result.w)+"″ × "+inch(result.h)+"″ · "+result.groups.length+(result.groups.length===1?" thread step":" thread steps")+" · Ready to save a test file"
+    : "Add a picture or enter lettering to get started.");
+  status.classList.toggle("error",Boolean(result.message));
+  status.dataset.state=result.groups.length?"ready":"editing";
+  byId("fitHoop").hidden=!result.canFit;
+  byId("save").disabled=!result.groups.length;
+  byId("guide").disabled=!result.groups.length;
+  byId("saveMachine").disabled=!ethernetApp || !result.groups.length || sendingDesign;
+
+  const effects=effectNames(result.layers);
+  const missingShade=pictureMask && byId("shadeMode").value!=="none" && !result.layers.some(layer=>layer.shaded);
+  byId("effectNote").hidden=!effects.length && !missingShade;
+  byId("effectNote").textContent=missingShade?"That color has no room to shade at this size. Try another picture color.":effects.join(" · ");
+  const warnings=result.warnings || [];
+  byId("engineWarnings").hidden=!warnings.length;
+  byId("warningList").replaceChildren(...warnings.map(warning=>{
+    const item=document.createElement("li");
+    item.textContent=warning.replace(/^warning: (?:layer[_ ]\d+: )?/i,"");
+    return item;
+  }));
+  renderNeedleOrder();
+  drawPreview();
+}
+
+function fitToHoop() {
+  if (!result.canFit) return;
+  const [width,height]=result.hoop;
+  const clearance=5;
+  const hasLetters=Boolean(byId("letters").value.trim());
+  const gap=hasLetters && pictureMask && byId("letterPosition").value!=="overlay"?3:0;
+  const scale=Math.min((width-clearance)/result.w,(height-clearance-gap)/(result.h-gap),1);
+  if (!(scale>0 && scale<1)) return;
+  const fields=[...(pictureMask?[byId("width")]:[]),...(hasLetters?[byId("letterHeight")]:[])];
+  const sizes=fields.map(field=>{
+    const min=Number(field.min), step=Number(field.step);
+    return Number((min+Math.floor((field.valueAsNumber*scale-min)/step+1e-9)*step).toFixed(2));
+  });
+  if (sizes.some((size,index)=>size<Number(fields[index].min))) {
+    byId("status").textContent="This would make the lettering or image too small. Try a larger hoop or a shorter name.";
+    return;
+  }
+  fields.forEach((field,index)=>{field.value=sizes[index];});
+  update();
+  switchView("stitch");
+  resetPreviewView();
+}
+
+let placementOutline=false;
+
+function switchView(next) {
+  if (next!==mode) {
+    previewPointers.clear();
+    previewGesture=null;
+  }
+  mode=next;
+  byId("showGarment").setAttribute("aria-pressed",String(mode==="garment"));
+  byId("showStitch").setAttribute("aria-pressed",String(mode==="stitch"));
+  byId("previewHint").textContent=mode==="garment"
+    ? "Drag the design to place it. Drag the background to pan, or scroll to zoom."
+    : "Drag to pan. Scroll or use + and − to inspect the stitches.";
+  updateViewControls();
+  updateCursor();
+  repaintPreview();
+}
+
+function bounded(value,min,max) {
+  return Math.max(min,Math.min(max,value));
+}
+
+function cameraInside(camera) {
+  const {zoom}=camera;
+  for (const [key,size] of [["x",viewportWidth],["y",viewportHeight]]) {
+    const scaled=size*zoom;
+    const margin=Math.min(52,scaled*.18);
+    const centered=(size-scaled)/2;
+    camera[key]=scaled<=size
+      ? bounded(camera[key],centered-margin,centered+margin)
+      : bounded(camera[key],size-scaled-margin,margin);
+  }
+}
+
+function previewPoint(event) {
+  const box=stage.getBoundingClientRect();
+  return {x:(event.clientX-box.left)*viewportWidth/box.width,y:(event.clientY-box.top)*viewportHeight/box.height};
+}
+
+function worldPoint(point,camera=cameras[mode]) {
+  return {x:(point.x-camera.x)/camera.zoom,y:(point.y-camera.y)/camera.zoom};
+}
+
+function updateViewControls() {
+  const {zoom}=cameras[mode];
+  const display=String(Math.round(zoom*100))+"%";
+  if (byId("zoomValue").value!==display) byId("zoomValue").value=display;
+  byId("zoomIn").disabled=zoom>=maxZoom;
+  byId("zoomOut").disabled=zoom<=minZoom;
+  byId("panTool").setAttribute("aria-pressed",String(panOnly));
+}
+
+function anchoredZoom(zoom,anchor,world=worldPoint(anchor)) {
+  const camera=cameras[mode];
+  camera.zoom=bounded(zoom,minZoom,maxZoom);
+  camera.x=anchor.x-world.x*camera.zoom;
+  camera.y=anchor.y-world.y*camera.zoom;
+  cameraInside(camera);
+  updateViewControls();
+  repaintPreview();
+}
+
+function zoomBy(factor,anchor={x:viewportWidth/2,y:viewportHeight/2}) {
+  anchoredZoom(cameras[mode].zoom*factor,anchor);
+}
+
+function resetPreviewView() {
+  cameras[mode]={zoom:1,x:0,y:0};
+  updateViewControls();
+  repaintPreview();
+}
+
+function previewWheel(event) {
+  event.preventDefault();
+  const multiplier=event.deltaMode===1?16:event.deltaMode===2?viewportHeight:1;
+  zoomBy(Math.exp(-bounded(event.deltaY*multiplier,-160,160)*.004),previewPoint(event));
+}
+
+function setPanTool(active) {
+  panOnly=active;
+  updateViewControls();
+  updateCursor();
+}
+
+function designUnderPoint(point) {
+  if (!point || mode!=="garment" || panOnly || !result?.layers.length) return false;
+  const world=worldPoint(point);
+  const [halfW,halfH]=placementBox();
+  const reach=9/cameras.garment.zoom;
+  return Math.abs(world.x-placement[0])<=halfW+reach && Math.abs(world.y-placement[1])<=halfH+reach;
+}
+
+function updateCursor(point) {
+  const canMoveDesign=designUnderPoint(point);
+  stage.dataset.cursor=previewGesture?"grabbing":canMoveDesign?"move":"grab";
+  if (placementOutline!==canMoveDesign) {
+    placementOutline=canMoveDesign;
+    repaintPreview();
+  }
+}
+
+function movePlacement(x,y) {
+  placement=[bounded(x,145,515),bounded(y,130,410)];
+  byId("location").value="custom";
+  repaintPreview();
+}
+
+function pairGeometry() {
+  const [a,b]=previewPointers.values();
+  return {center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+
+function startPreviewPointer(event) {
+  if (event.button!==0 || previewPointers.size>=2) return;
+  event.preventDefault();
+  stage.focus({preventScroll:true});
+  const point=previewPoint(event);
+  previewPointers.set(event.pointerId,point);
+  stage.setPointerCapture(event.pointerId);
+  if (previewPointers.size===2) {
+    const {center,distance}=pairGeometry();
+    previewGesture={type:"pinch",distance,world:worldPoint(center),zoom:cameras[mode].zoom};
+  } else if (!event.altKey && designUnderPoint(point)) {
+    const world=worldPoint(point);
+    previewGesture={type:"design",dx:world.x-placement[0],dy:world.y-placement[1],start:point,moved:false};
+  } else {
+    previewGesture={type:"pan",point};
+  }
+  updateCursor(point);
+}
+
+function movePreviewPointer(event) {
+  const point=previewPoint(event);
+  if (!previewPointers.has(event.pointerId)) {
+    if (!previewGesture) updateCursor(point);
+    return;
+  }
+  previewPointers.set(event.pointerId,point);
+  const gesture=previewGesture;
+  if (!gesture) return;
+  if (gesture.type==="pinch" && previewPointers.size===2) {
+    const {center,distance}=pairGeometry();
+    anchoredZoom(gesture.zoom*distance/gesture.distance,center,gesture.world);
+  } else if (gesture.type==="design") {
+    if (!gesture.moved && Math.hypot(point.x-gesture.start.x,point.y-gesture.start.y)<3) return;
+    gesture.moved=true;
+    const world=worldPoint(point);
+    movePlacement(world.x-gesture.dx,world.y-gesture.dy);
+  } else if (gesture.type==="pan") {
+    const camera=cameras[mode];
+    camera.x+=point.x-gesture.point.x;
+    camera.y+=point.y-gesture.point.y;
+    cameraInside(camera);
+    gesture.point=point;
+    repaintPreview();
+  }
+}
+
+function endPreviewPointer(event) {
+  if (!previewPointers.delete(event.pointerId)) return;
+  const remaining=previewPointers.values().next().value;
+  previewGesture=remaining?{type:"pan",point:remaining}:null;
+  updateCursor(event.type==="pointerup" && event.pointerType==="mouse"?previewPoint(event):undefined);
+  repaintPreview();
+}
+
+function previewKey(event) {
+  const shifts={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  const direction=shifts[event.key];
+  if (direction) {
+    const distance=event.shiftKey?15:3;
+    if (mode==="garment" && result?.layers.length && !panOnly) {
+      movePlacement(placement[0]+direction[0]*distance,placement[1]+direction[1]*distance);
+    } else {
+      const camera=cameras[mode];
+      camera.x-=direction[0]*distance*3;
+      camera.y-=direction[1]*distance*3;
+      cameraInside(camera);
+      repaintPreview();
+    }
+  } else if (event.key==="+" || event.key==="=") zoomBy(1.25);
+  else if (event.key==="-") zoomBy(1/1.25);
+  else if (event.key==="0" || event.key==="Home") resetPreviewView();
+  else return;
+  event.preventDefault();
+}
+
+function download(data,type,name) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const link=document.createElement("a");
+  link.href=url; link.download=name;
+  document.body.append(link);
+  link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2500);
+}
+
+function fileBase() {
+  return (picture?filename:byId("letters").value).toUpperCase().replace(/[^A-Z0-9]+/g,"_")
+    .replace(/^_+|_+$/g,"").slice(0,16) || "EMBROIDERY";
+}
+
+function saveDesign() {
+  if (!result.groups.length) return;
+  try {
+    const base=fileBase();
+    download(finalDst(result,base),"application/octet-stream",base+".dst");
+    byId("status").textContent="Saved "+base+".dst to this computer.";
+  } catch (error) {
+    byId("status").textContent=error.message;
+    byId("status").classList.add("error");
+  }
+}
+
+async function saveToMachine() {
+  if (!ethernetApp || sendingDesign || !result.groups.length) return;
+  const task=result;
+  const name=fileBase();
+  const status=byId("status");
+  sendingDesign=true;
+  byId("saveMachine").disabled=true;
+  byId("saveMachineLabel").textContent="Sending…";
+  status.classList.remove("error");
+  status.textContent="Sending the design to the Ricoma over Ethernet…";
+  try {
+    const response=await fetch("/send",{
+      method:"POST",
+      headers:{"Content-Type":"application/octet-stream","X-Design-Name":name},
+      body:finalDst(task,name)
+    });
+    const message=await response.json();
+    if (!response.ok) throw new Error(message.error);
+    lastTransfer={task,name:message.name};
+    status.classList.remove("error");
+    status.textContent="Sent "+message.name+". On the Ricoma, open File → Machine.";
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent=error instanceof TypeError?"Could not reach TAC Designs. Reopen it from the Desktop and try again.":error.message;
+  } finally {
+    sendingDesign=false;
+    byId("saveMachineLabel").textContent="Save to Machine";
+    byId("saveMachine").disabled=!result.groups.length;
+  }
+}
+
+function saveGuide() {
+  if (!result.groups.length) return;
+  const item=items[byId("garment").value];
+  const location=byId("location").selectedOptions[0].textContent;
+  const hoop=byId("hoop").selectedOptions[0].textContent;
+  const guide=[
+    "TAC Designs — "+fileBase(),
+    "Item: "+item.name,"Placement: "+location,"Hoop: "+hoop,
+    lastTransfer?.task===result?"File on Ricoma: "+lastTransfer.name:"Use the name shown after Save to Machine.",
+    "Approximate design: "+inch(result.w)+" × "+inch(result.h)+" inches",
+    effectNames(result.layers).length?"Thread effects: "+effectNames(result.layers).join(", "):"",
+    location==="Custom placement"?"Mark the location shown on the item preview before closing the app.":"",
+    "","Thread order (match each color to a needle):",
+    ...threadPlan(result.groups).map(({group,chosen,manual},index) => {
+      const needle=chosen?"Needle "+chosen.needle+" — "+chosen.name:"Choose or load a spool";
+      const check=chosen && !manual && chosen.distance>35**2?" (check suggested color)":"";
+      return (index+1)+". "+group.kind+" "+group.color.toUpperCase()+" — "+needle+check;
+    }),
+    "","Use Save to Machine in TAC Designs to send over Ethernet.",
+    "Set the matching hoop, then enter the needle numbers under Color Sequence on the Ricoma. Trace before sewing.",
+    "Use a scrap test to check the stitched result on your fabric."
+  ];
+  download(guide.join("\n"),"text/plain;charset=utf-8",fileBase()+"-guide.txt");
+}
+
+
+for (const id of ["choosePicture","replacePicture"]) {
+  byId(id).addEventListener("click",()=>byId("picture").click());
+}
+byId("removePicture").addEventListener("click",clearArtwork);
+
+byId("openRack").addEventListener("click",()=>setMachinePage(true));
+byId("continueDesign").addEventListener("click",()=>setMachinePage(false));
+byId("nextSpool").addEventListener("click",()=>selectSpool(Math.min(10,activeSpool+1),true));
+byId("clearSpool").addEventListener("click",()=>{
+  updateActiveSpool(normalSpool(null));
+  selectSpool(activeSpool,true);
+});
+byId("spoolEditor").addEventListener("submit",event=>{
+  event.preventDefault();
+  commitSpoolCode();
+});
+byId("spoolBrand").addEventListener("input",event=>updateActiveSpool({brand:event.target.value}));
+byId("spoolCode").addEventListener("input",event=>updateActiveSpool({code:event.target.value}));
+byId("spoolCode").addEventListener("change",commitSpoolCode);
+byId("spoolWeight").addEventListener("input",event=>updateActiveSpool({weight:event.target.value}));
+byId("spoolColor").addEventListener("change",event=>{
+  updateActiveSpool({choice:event.target.value,color:byId("spoolHex").value});
+});
+byId("spoolHex").addEventListener("input",event=>updateActiveSpool({choice:"custom",color:event.target.value}));
+byId("useShade").addEventListener("click",()=>{
+  const match=shadeFromLabel(rack[activeSpool-1]);
+  if (!match) return;
+  updateActiveSpool({choice:"custom",color:match.color});
+  selectSpool(activeSpool);
+  byId("spoolColor").focus();
+});
+
+byId("openHelp").addEventListener("click",()=>byId("helpDialog").showModal());
+byId("picture").addEventListener("change",event=>loadImage(event.target.files[0]));
+const drop=byId("drop");
+drop.addEventListener("dragover",event=>{event.preventDefault();drop.classList.add("drag");});
+drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+drop.addEventListener("drop",event=>{event.preventDefault();drop.classList.remove("drag");loadImage(event.dataTransfer.files[0]);});
+["count","remove"].forEach(id=>byId(id).addEventListener("change",preparePicture));
+byId("fabric").addEventListener("input",repaintPreview);
+for (const id of ["shadeMode","shadeTarget","shadeLight","raisedLetters"]) {
+  byId(id).addEventListener("change",update);
+}
+for (const [id,key] of [["shadeHighlight","highlight"],["shadeShadow","shadow"]]) {
+  byId(id).addEventListener("input",event=>{
+    shadeOverrides[key]=event.target.value;
+    update();
+  });
+}
+byId("shadeAuto").addEventListener("click",()=>{
+  shadeOverrides.highlight=null;
+  shadeOverrides.shadow=null;
+  update();
+  byId("shadeHighlight").focus();
+});
+byId("reliefPreview").addEventListener("click",setReliefPreview);
+["width","hoop","customW","customH","letters","letterPosition","letterFont","letterHeight","letterColor"].forEach(id=>byId(id).addEventListener("input",update));
+byId("garment").addEventListener("change",changeItem);
+byId("location").addEventListener("change",changeLocation);
+byId("showGarment").addEventListener("click",()=>switchView("garment"));
+byId("fitHoop").addEventListener("click",fitToHoop);
+byId("showStitch").addEventListener("click",()=>switchView("stitch"));
+byId("save").addEventListener("click",saveDesign);
+byId("saveMachine").addEventListener("click",saveToMachine);
+byId("localFileHint").hidden=ethernetApp;
+byId("ethernetHint").hidden=!ethernetApp;
+byId("carryRack").addEventListener("click",event=>{
+  event.currentTarget.href="http://127.0.0.1:41783/#rack="+encodeURIComponent(JSON.stringify(rack));
+});
+if (ethernetApp && location.hash.startsWith("#rack=")) {
+  try { localStorage.setItem(rackKey,JSON.stringify(rack)); } catch {}
+  history.replaceState(null,"","/");
+}
+byId("guide").addEventListener("click",saveGuide);
+
+byId("zoomOut").addEventListener("click",()=>zoomBy(1/1.25));
+byId("zoomIn").addEventListener("click",()=>zoomBy(1.25));
+byId("resetView").addEventListener("click",resetPreviewView);
+byId("panTool").addEventListener("click",()=>setPanTool(!panOnly));
+stage.addEventListener("pointerdown",startPreviewPointer);
+stage.addEventListener("pointermove",movePreviewPointer);
+for (const event of ["pointerup","pointercancel","lostpointercapture"]) {
+  stage.addEventListener(event,endPreviewPointer);
+}
+stage.addEventListener("pointerleave",()=>{if(!previewGesture) updateCursor();});
+stage.addEventListener("wheel",previewWheel,{passive:false});
+stage.addEventListener("dblclick",event=>zoomBy(1.5,previewPoint(event)));
+stage.addEventListener("keydown",previewKey);
+const previewObserver=new ResizeObserver(resizePreview);
+previewObserver.observe(stage);
+showRack();
+changeItem();
+setMachinePage(true);
+</script>
+</body>
+</html>
